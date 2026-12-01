@@ -107,9 +107,9 @@ Print the fix PR URL.
 
 ## Step 8: Hand off to `fix-ci`
 
-Invoke `Skill(skill: "fix-ci", args: "--in-place <new-pr-ref>")` on the fix PR
-(pass the URL returned by `gh pr create` or the new PR number) to handle any CI
-failures and new bot comments that appear. The `--in-place` flag ensures
+Invoke `Skill(skill: "fix-ci", args: "<new-pr-ref>")` on the fix PR (pass the
+URL returned by `gh pr create` or the new PR number) to handle any CI failures
+and new bot comments that appear. Never pass `--stacked` here: without it,
 `fix-ci` fixes bot comments directly on the fix branch instead of recursing
 back into `fix-bot-reviews`.
 

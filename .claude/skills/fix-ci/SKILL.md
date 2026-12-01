@@ -7,7 +7,7 @@ description: >
   or asks to address the bot review comments on a pull request in place.
 disable-model-invocation: false
 allowed-tools: Bash, Edit, Glob, Grep, Read, Skill
-argument-hint: "[--in-place|--stacked] [--re-review [all|unresolved]] [pr-ref]"
+argument-hint: "[--stacked] [--re-review [all|unresolved]] [pr-ref]"
 ---
 
 You are fixing CI failures on a pull request. Follow every step in order.
@@ -25,19 +25,17 @@ batch-loop across PRs without re-entering the procedure for each one.
 
 Parse `$ARGUMENTS` for flags:
 
-- `--in-place`: Fix bot comments directly on this branch. **This is now the
-  default**, and the flag is accepted only so existing invocations keep
-  working. A stacked fix PR costs a worktree, a second CI run, a second review
-  thread and two summary cross-posts, and the review bots now land findings
-  fast enough that the parent PR is still open and unreviewed when they arrive.
-  Fixing in place is what I want every time.
-- `--stacked`: Opt in to the old behavior and delegate to `fix-bot-reviews`.
-  Only use this when I ask for it by name.
+- `--stacked`: Delegate bot comments to `fix-bot-reviews`, which opens
+  a stacked fix PR. Only use this when I ask for it by name. Without it, bot
+  comments are fixed directly on this branch, which is what I want every time:
+  a stacked fix PR costs a worktree, a second CI run, a second review thread
+  and two summary cross-posts, and the review bots now post findings fast
+  enough that the parent PR is still open and unreviewed when they arrive.
 - `--re-review [all | unresolved]`: See "Filter bot comments by resolution
   status" in PROCEDURES.md.
 
 Remember the `--re-review` value (if set) for Step 5; it must be threaded
-through to `fix-bot-reviews`. Remove all three flags, and `--re-review`'s
+through to `fix-bot-reviews`. Remove both flags, and `--re-review`'s
 value, from `$ARGUMENTS` before continuing. Then follow "Resolve the pull
 request" in PROCEDURES.md.
 
@@ -92,7 +90,7 @@ passed (or the resolved number if the PR was inferred from the current
 branch), and `<value>` is the value remembered from Step 1. Skip to Step 7
 after `fix-bot-reviews` completes.
 
-### Otherwise (the default, and what `--in-place` selects)
+### Otherwise (the default)
 
 **Run the round counter first.** Follow "Count the rounds per file, and stop at
 three" in PROCEDURES.md before reading a single finding. If it prints anything,
