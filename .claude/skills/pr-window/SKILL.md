@@ -243,6 +243,11 @@ tmux send-keys -t "$CLAUDE_PANE" \
   this session's own window. The Claude pane is the last one created, so all
   three panes exist when it runs, and it already leaves the diff (pane 1 with
   `v`, pane 0 with `h`) active without switching the client to the window.
+- **Check that the layout held**: Read the heights with `tmux list-panes -t
+  "$DIFF_PANE" -F '#{pane_height}'`. On 2026-12-01 three windows opened in one
+  run kept the split defaults (41, 20 and 20 rows) with no error in the pane.
+  Running `tmux select-layout -t "$DIFF_PANE"` with the script's layout string
+  from this session fixed them, and it touches only that window.
 - **`h` starts as three columns on purpose**: With three panes, `tmux-layout h`
   toggles, and panes that share a top edge go to the left pane beside a split
   right. Splitting the body with `-v` instead would make it toggle to three
