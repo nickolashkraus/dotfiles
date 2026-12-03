@@ -205,6 +205,11 @@ claude-fh() {
   CLAUDE_CONFIG_DIR="${HOME}/.claude-fh" command claude --dangerously-skip-permissions "$@"
 }
 
+# Launch Codex with the Function Health login and session history.
+codex-fh() {
+  CODEX_HOME="${HOME}/.codex-fh" command codex "$@"
+}
+
 # Show which account each Claude Code config directory is logged into.
 claude-accounts() {
   local dir cfg

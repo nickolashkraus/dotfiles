@@ -1,0 +1,104 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "^(startup|resume|clear|fork)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CODEX_HOME:-$HOME/.codex}/hooks/session-start-state.py\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${TMUX_PANE:-}\" ]; then \"${CODEX_HOME:-$HOME/.codex}/hooks/tmux-status.sh\" working; fi",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|apply_patch|mcp__codex_apps__(github_(create_(issue|pull_request)|add_comment_to_issue|add_review_to_pr|update_(issue|pull_request|issue_comment|review_comment)|reply_to_review_comment|merge_pull_request)|gmail_(create_draft|update_draft|send_email|forward_emails))|mcp__(codex_apps__linear_|linear__)save_.*|mcp__(codex_apps__slack_|slack__slack_)(send_message|send_message_draft|schedule_message|create_canvas|update_canvas)|mcp__(codex_apps__notion_|notion__notion[-_])(create[-_]pages|update[-_]page|create[-_]comment|update[-_]comment|create[-_]meeting[-_]note))$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"${CODEX_HOME:-$HOME/.codex}/hooks/pre-tool-use.py\" || exit 2",
+            "timeout": 45
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${TMUX_PANE:-}\" ]; then \"${CODEX_HOME:-$HOME/.codex}/hooks/tmux-status.sh\" working; fi",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${TMUX_PANE:-}\" ]; then \"${CODEX_HOME:-$HOME/.codex}/hooks/tmux-status.sh\" input; fi",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${TMUX_PANE:-}\" ]; then \"${CODEX_HOME:-$HOME/.codex}/hooks/tmux-status.sh\" idle; fi",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${TMUX_PANE:-}\" ]; then \"${CODEX_HOME:-$HOME/.codex}/hooks/tmux-status.sh\" idle; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"${TMUX_PANE:-}\" ]; then \"${CODEX_HOME:-$HOME/.codex}/hooks/tmux-status.sh\" clear; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "matcher": "^(manual|auto)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CODEX_HOME:-$HOME/.codex}/hooks/post-compact-log.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

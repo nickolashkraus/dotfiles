@@ -10,3 +10,6 @@ __pycache__/
 
 # Claude-managed synced skills, regenerated locally and not user-authored.
 .claude/skills/synced/
+
+# Runtime skills installed by Codex on machines with the old skills symlink.
+.codex/skills/.system/

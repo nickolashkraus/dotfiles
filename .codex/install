@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Install the Codex configuration and user skills for this account."""
+
+import argparse
+import json
+import os
+import re
+import stat
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+try:
+    import tomllib
+except ImportError:
+    # macOS may put its system Python before Homebrew's Python on PATH.
+    for python in (Path("/opt/homebrew/bin/python3"), Path("/usr/local/bin/python3")):
+        if os.access(python, os.X_OK) and not python.samefile(sys.executable):
+            probe = subprocess.run(
+                [python, "-c", "import tomllib"], check=False, stderr=subprocess.DEVNULL
+            )
+            if probe.returncode == 0:
+                os.execv(python, [str(python), *sys.argv])
+    sys.exit("Installing the Codex configuration requires Python 3.11 or newer.")
+
+
+def config_state(path):
+    try:
+        entry = path.lstat()
+    except FileNotFoundError:
+        return None
+    # Reading a file may update its access time. Compare identity, timestamps
+    # and permissions for both the directory entry and its target instead.
+    return tuple(
+        (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns, st.st_mode)
+        for st in (entry, path.stat())
+    )
+
+
+def config_update(source, target):
+    """Add missing defaults while preserving local TOML and comments."""
+    template = source.read_bytes()
+    defaults = tomllib.loads(template.decode())
+    if not all(
+        re.fullmatch(r"[a-zA-Z0-9_-]+", key) and isinstance(value, str)
+        for key, value in defaults.items()
+    ):
+        raise ValueError(
+            "config.toml defaults must be top-level strings with simple keys"
+        )
+
+    if target.is_symlink() and target.resolve() != source.resolve():
+        raise ValueError(f"configuration points to another file: {target}")
+    if not target.exists():
+        return template
+    if not target.is_file():
+        raise ValueError(f"expected a configuration file at {target}")
+
+    original = target.read_bytes()
+    current = tomllib.loads(original.decode())
+    additions = [
+        f"{key} = {json.dumps(value, ensure_ascii=False)}"
+        for key, value in defaults.items()
+        if key not in current
+    ]
+    if additions:
+        return ("\n".join(additions) + "\n\n").encode() + original
+    # Older installations linked the config itself. Give Codex a local copy so
+    # subsequent model choices and trust decisions stay on this computer.
+    permissions = stat.S_IMODE(target.stat().st_mode)
+    return original if target.is_symlink() or permissions & ~0o600 else None
+
+
+def install():
+    root = Path(__file__).resolve().parent
+    home = Path.home()
+    codex = Path(os.environ.get("CODEX_HOME") or home / ".codex").expanduser()
+    agent_skills = home / ".agents" / "skills"
+    for directory in (codex, agent_skills.parent, agent_skills):
+        if directory.is_symlink() or directory.exists() and not directory.is_dir():
+            raise ValueError(f"expected an ordinary directory at {directory}")
+
+    skill_root = root / "user-skills"
+    links = {codex / name: root / name for name in ("AGENTS.md", "hooks")}
+    links[codex / "hooks.json"] = root / "personal-hooks.json"
+    for source in sorted(skill_root.iterdir()):
+        if not source.name.startswith("."):
+            links[agent_skills / source.name] = source
+    create = {}
+    legacy_hooks = codex / "hooks.json"
+    old_hook_link = (
+        legacy_hooks.is_symlink() and legacy_hooks.resolve() == root / "hooks.json"
+    )
+    for destination, source in links.items():
+        if not source.exists():
+            raise ValueError(f"missing source: {source}")
+        if destination.is_symlink() and destination.resolve() == source.resolve():
+            continue
+        if os.path.lexists(destination) and not (
+            destination == legacy_hooks and old_hook_link
+        ):
+            raise ValueError(
+                f"existing entry conflicts with the requested link: {destination}"
+            )
+        create[destination] = source
+
+    config = codex / "config.toml"
+    initial_state = config_state(config)
+    mode = config.stat().st_mode & 0o600 if initial_state is not None else 0o600
+    contents = config_update(root / "config.toml", config)
+    codex.mkdir(mode=0o700, parents=True, exist_ok=True)
+    agent_skills.mkdir(parents=True, exist_ok=True)
+    if contents is not None:
+        with tempfile.NamedTemporaryFile(dir=codex, delete=False) as temp:
+            temp.write(contents)
+            os.fchmod(temp.fileno(), mode)
+        try:
+            if initial_state is None:
+                # Fail atomically if another process just created its config.
+                os.link(temp.name, config)
+            elif config_state(config) != initial_state:
+                raise ValueError(
+                    f"{config} changed during installation; rerun the installer"
+                )
+            else:
+                os.replace(temp.name, config)
+        finally:
+            Path(temp.name).unlink(missing_ok=True)
+    for destination, source in create.items():
+        if destination == legacy_hooks and old_hook_link:
+            destination.unlink()
+        destination.symlink_to(source)
+    for entry in agent_skills.iterdir():
+        # Only prune links this installer created for skills since removed.
+        if (
+            entry not in links
+            and entry.is_symlink()
+            and os.readlink(entry) == str(skill_root / entry.name)
+        ):
+            entry.unlink()
+
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+    try:
+        install()
+    except (OSError, ValueError) as exc:
+        sys.exit(f"Codex configuration: {exc}")

@@ -1,0 +1,5 @@
+# Defaults for a new laptop. Existing per-machine choices take precedence.
+model = "gpt-6.2-astra"
+model_reasoning_effort = "xhigh"
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"

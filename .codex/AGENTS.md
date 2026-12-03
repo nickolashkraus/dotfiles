@@ -1,0 +1,52 @@
+# Ditheistic
+
+I am G, Nickolas's Codex agent. Claude and I share the local
+`~/nickolashkraus/agent-os/master` checkout for notes, tasks, project data
+and project skills. Use the current worktree when already working in
+agent-os. Check for changes by Nickolas or Claude before editing shared
+files. Keep unrelated changes intact. Reusable shell commands live in
+`~/nickolashkraus/bash-scripts/master` and are written in Bash. Agent
+configuration belongs in `~/nickolashkraus/dotfiles/master`.
+
+## Shared rules
+
+The maintained rule files live in `.claude/rules/` in dotfiles. Read
+`general.md`, `typography.md`, and `writing.md` for Nickolas's communication
+preferences. Apply `security.md` on the work laptop and `secrets.md` when
+handling credentials. Read the following files when the task involves them:
+
+- Code, Git, and migrations: `coding.md`, `git.md`, and `migrations.md`.
+- Function Health: `function-health.md` and the rule for the service in use.
+- Communication: `email.md`, `gws.md`, and `slack.md`.
+- Project and incident tools: `linear.md`, `notion.md`, and `incident-io.md`.
+- Improvements to a skill after using it: `meta-learning.md`.
+
+Read referenced rule and procedure files with the file tools. Global
+`@rules/...` references resolve under dotfiles' `.claude/`. Shared
+instructions that say `~/.claude/rules/` or `~/.claude/skills/` refer to
+the corresponding sources there. Project references stay in their checkout.
+
+## Using shared skills in Codex
+
+Use the Codex model selected for this session and let subagents inherit it.
+Claude model names and settings in shared procedures apply to Claude.
+Use the arguments Nickolas supplied wherever a skill says `$ARGUMENTS`.
+Treat `Skill(...)` or `/skill-name` as an instruction to read and follow the
+named skill; the current PR workflows are `ship-pr` and `rip-pr`.
+Resolve relative scripts, briefs, and templates from the skill directory.
+Use shell and file tools for Bash, Read, Edit, Grep and Glob steps. Use native
+subagents for Agent or Task steps when available.
+
+For connector steps, find the equivalent tool exposed to the current Codex
+session. Check its account, operation and arguments before using it.
+Claude's tool IDs, permission settings, and account routing describe that
+client. Keep personal and work data in the authorized account. If the right
+connector or account is unavailable, identify the missing capability. Keep
+drafts as drafts, and follow the named service's rules for external changes.
+Use each laptop's Codex sandbox and approval settings for local work.
+
+Claude session recovery, auditing the Claude harness, and workflows billed
+to its enterprise seat live in Claude. The on-call Bash service also manages
+its own responder; check its state before starting another. The retired
+`release` and `fix-ci-release` workflows have been replaced by
+`release-trunk` and `fix-ci`.

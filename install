@@ -327,12 +327,22 @@ run ln -s "${dotfiles}/.config/k9s/skins/gruvbox.yaml" "${XDG_CONFIG_HOME}/k9s/s
 # `io.nickolaskraus.caffeinate` keeps the machine awake so background agents
 # survive reboots.
 #
+# `io.nickolaskraus.inbound-watchdog` runs the agent-os `inbound.py watchdog`
+# every five minutes. It revives the `inbound` Slack monitor when its loop
+# stops, and does nothing on a machine where the monitor never ran.
+#
+# `io.nickolaskraus.codex-daemon` starts the Codex CLI daemon at login.
+#
 # Required Files:
 #   * Library/LaunchAgents/io.nickolaskraus.system-update.plist
 #   * Library/LaunchAgents/io.nickolaskraus.caffeinate.plist
+#   * Library/LaunchAgents/io.nickolaskraus.inbound-watchdog.plist
+#   * Library/LaunchAgents/io.nickolaskraus.codex-daemon.plist
 ###############################################################################
 check_file_exists "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.system-update.plist" || exit 1
 check_file_exists "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.caffeinate.plist" || exit 1
+check_file_exists "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.inbound-watchdog.plist" || exit 1
+check_file_exists "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.codex-daemon.plist" || exit 1
 mkdir -p "${HOME}/Library/LaunchAgents"
 
 if [[ ! -x "${HOME}/bin/system-update" ]]; then
@@ -360,6 +370,20 @@ run ln -s "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.caffeinate.plist" \
 launchctl bootout "gui/$(id -u)/io.nickolaskraus.caffeinate" 2>/dev/null || true
 run launchctl bootstrap "gui/$(id -u)" \
   "${HOME}/Library/LaunchAgents/io.nickolaskraus.caffeinate.plist"
+
+rm -f "${HOME}/Library/LaunchAgents/io.nickolaskraus.inbound-watchdog.plist" || true
+run ln -s "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.inbound-watchdog.plist" \
+  "${HOME}/Library/LaunchAgents/io.nickolaskraus.inbound-watchdog.plist"
+launchctl bootout "gui/$(id -u)/io.nickolaskraus.inbound-watchdog" 2>/dev/null || true
+run launchctl bootstrap "gui/$(id -u)" \
+  "${HOME}/Library/LaunchAgents/io.nickolaskraus.inbound-watchdog.plist"
+
+rm -f "${HOME}/Library/LaunchAgents/io.nickolaskraus.codex-daemon.plist" || true
+run ln -s "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.codex-daemon.plist" \
+  "${HOME}/Library/LaunchAgents/io.nickolaskraus.codex-daemon.plist"
+launchctl bootout "gui/$(id -u)/io.nickolaskraus.codex-daemon" 2>/dev/null || true
+run launchctl bootstrap "gui/$(id -u)" \
+  "${HOME}/Library/LaunchAgents/io.nickolaskraus.codex-daemon.plist"
 
 ###############################################################################
 # mpv Configuration
@@ -538,6 +562,10 @@ done
 # sequence trap that broke 7 skills). Writes to the bare repo's shared
 # config, which all current and future worktrees inherit automatically.
 run git -C "${dotfiles}" config core.hooksPath .claude/git-hooks
+
+# Install shared Codex defaults for the personal and Function Health accounts.
+run "${dotfiles}/.codex/install"
+run env CODEX_HOME="${HOME}/.codex-fh" "${dotfiles}/.codex/install"
 
 ###############################################################################
 # Oh My Zsh Theme
