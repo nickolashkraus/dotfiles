@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
-  <!-- Runs the agent-os `inbound.py watchdog` every five minutes. -->
+  <!-- Runs the agent-os `inbox.py watchdog` every five minutes. -->
   <dict>
     <key>Label</key>
-    <string>io.nickolaskraus.inbound-watchdog</string>
+    <string>io.nickolaskraus.inbox-watchdog</string>
     <!--
-      The watchdog revives the `inbound` Slack monitor session when its loop
-      stops. On a machine where the monitor never ran there is no state
-      directory, and the job exits at once. As in
+      The watchdog revives the `inbox` monitor session (Slack and GitHub)
+      when its loop stops. On a machine where the monitor never ran there is
+      no state directory, and the job exits at once. As in
       io.nickolaskraus.system-update, the job runs via `sh -c` so the shell
       expands $HOME. Homebrew goes first on PATH for `tmux` and a Python
       recent enough for the script. The watchdog prints a line only when it
@@ -18,7 +18,7 @@
     <array>
       <string>/bin/sh</string>
       <string>-c</string>
-      <string>state="$HOME/.local/state/inbound"; script="$HOME/nickolashkraus/agent-os/master/scripts/inbound.py"; [ -d "$state" ] &amp;&amp; [ -f "$script" ] || exit 0; export PATH="/opt/homebrew/bin:$PATH"; exec python3 "$script" watchdog &gt;&gt; "$state/watchdog.log" 2&gt;&amp;1</string>
+      <string>state="$HOME/.local/state/inbox"; script="$HOME/nickolashkraus/agent-os/master/scripts/inbox.py"; [ -d "$state" ] &amp;&amp; [ -f "$script" ] || exit 0; export PATH="/opt/homebrew/bin:$PATH"; exec python3 "$script" watchdog &gt;&gt; "$state/watchdog.log" 2&gt;&amp;1</string>
     </array>
     <key>StartInterval</key>
     <integer>300</integer>

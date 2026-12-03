@@ -327,21 +327,22 @@ run ln -s "${dotfiles}/.config/k9s/skins/gruvbox.yaml" "${XDG_CONFIG_HOME}/k9s/s
 # `io.nickolaskraus.caffeinate` keeps the machine awake so background agents
 # survive reboots.
 #
-# `io.nickolaskraus.inbound-watchdog` runs the agent-os `inbound.py watchdog`
-# every five minutes. It revives the `inbound` Slack monitor when its loop
-# stops, and does nothing on a machine where the monitor never ran.
+# `io.nickolaskraus.inbox-watchdog` runs the agent-os `inbox.py watchdog`
+# every five minutes. It revives the `inbox` monitor when its loop stops, and
+# does nothing on a machine where the monitor never ran. It replaces
+# `io.nickolaskraus.inbound-watchdog`, which is removed here.
 #
 # `io.nickolaskraus.codex-daemon` starts the Codex CLI daemon at login.
 #
 # Required Files:
 #   * Library/LaunchAgents/io.nickolaskraus.system-update.plist
 #   * Library/LaunchAgents/io.nickolaskraus.caffeinate.plist
-#   * Library/LaunchAgents/io.nickolaskraus.inbound-watchdog.plist
+#   * Library/LaunchAgents/io.nickolaskraus.inbox-watchdog.plist
 #   * Library/LaunchAgents/io.nickolaskraus.codex-daemon.plist
 ###############################################################################
 check_file_exists "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.system-update.plist" || exit 1
 check_file_exists "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.caffeinate.plist" || exit 1
-check_file_exists "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.inbound-watchdog.plist" || exit 1
+check_file_exists "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.inbox-watchdog.plist" || exit 1
 check_file_exists "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.codex-daemon.plist" || exit 1
 mkdir -p "${HOME}/Library/LaunchAgents"
 
@@ -371,12 +372,13 @@ launchctl bootout "gui/$(id -u)/io.nickolaskraus.caffeinate" 2>/dev/null || true
 run launchctl bootstrap "gui/$(id -u)" \
   "${HOME}/Library/LaunchAgents/io.nickolaskraus.caffeinate.plist"
 
-rm -f "${HOME}/Library/LaunchAgents/io.nickolaskraus.inbound-watchdog.plist" || true
-run ln -s "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.inbound-watchdog.plist" \
-  "${HOME}/Library/LaunchAgents/io.nickolaskraus.inbound-watchdog.plist"
 launchctl bootout "gui/$(id -u)/io.nickolaskraus.inbound-watchdog" 2>/dev/null || true
+rm -f "${HOME}/Library/LaunchAgents/io.nickolaskraus.inbound-watchdog.plist" || true
+run ln -s "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.inbox-watchdog.plist" \
+  "${HOME}/Library/LaunchAgents/io.nickolaskraus.inbox-watchdog.plist"
+launchctl bootout "gui/$(id -u)/io.nickolaskraus.inbox-watchdog" 2>/dev/null || true
 run launchctl bootstrap "gui/$(id -u)" \
-  "${HOME}/Library/LaunchAgents/io.nickolaskraus.inbound-watchdog.plist"
+  "${HOME}/Library/LaunchAgents/io.nickolaskraus.inbox-watchdog.plist"
 
 rm -f "${HOME}/Library/LaunchAgents/io.nickolaskraus.codex-daemon.plist" || true
 run ln -s "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.codex-daemon.plist" \
