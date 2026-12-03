@@ -347,7 +347,9 @@ project `domains/function/projects/xp-harvesting` (its `README.md`). Its
 `reviews/run.sh <repo> <number>` runs a drafting session and then an
 adversarial pass, both headless on the Function seat, and writes
 `reviews/<repo>-<number>.md`. Nothing reaches GitHub until Nickolas approves
-each review. Findings from the first full run, 2026-11-18:
+each review, except the clean approval the `inbound` skill posts under the
+standing approval in step 5 of that pipeline. Findings from the first full
+run, 2026-11-18:
 
 - **Queue**: `gh search prs --review-requested @me --owner Function-Health
   --state open --limit 500` returned 210 PRs, 110 from dependabot or the
@@ -361,7 +363,8 @@ each review. Findings from the first full run, 2026-11-18:
   when writing `## To Post`. Nickolas rewrote every approval posted that
   day: each body became `LGTM 👍🏼`, a non-blocking question was deleted
   and the ask after a nit was cut. The COMMENT with concrete findings went
-  out unchanged.
+  out unchanged. On 2026-12-02 he called a batch "Exceptional! Perfect
+  voice!"; `reviews/brief.md` lists what those reviews did not say.
 - **Post**: Recheck the head and the reviews first. Post with
   `gh api -X POST repos/Function-Health/<repo>/pulls/<n>/reviews --input
   <file>`, where the JSON holds the full head SHA as `commit_id`, `event`,
