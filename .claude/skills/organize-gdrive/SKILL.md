@@ -43,10 +43,18 @@ What the connector can do:
 | Trash              | `trash_file`                  | Yes, reversible |
 | Create a shortcut  | None                          | No              |
 
-**Shortcut creation is the one gap.** `create_file` rejects
+**Shortcut creation is always a gap.** `create_file` rejects
 `application/vnd.google-apps.shortcut` ("Only the following first-party
 mimetypes are supported for empty files") and exposes no `targetId`. Any plan
 that depends on minting a shortcut has to end in a hand-off to the user.
+
+**The connector can refuse items it did not create.** On 2026-11-25 it refused
+both the move and the rename of four Meet-made shortcuts the user owned ("The
+request's OAuth scopes do not allow moving this file"), although `gws` showed
+`canMoveItemWithinDrive` and `canRename` true. Those capabilities describe the
+user's rights, not the connector's scope, so they do not predict a refusal. Do
+not retry a refused item. Hand its ID to the user to move by hand, and leave
+its source folder alone, since it is not empty.
 
 **Never call `update_file` with `parentId` on a doc you do not own.** Drive
 dropped multi-parenting in 2020, so `parentId` replaces the parent rather than
