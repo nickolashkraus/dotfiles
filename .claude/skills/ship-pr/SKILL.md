@@ -1,5 +1,5 @@
 ---
-name: ship
+name: ship-pr
 description: >
   Review the diff, create the Git commit, and open a pull request. Combines
   `review-diff` + `commit` + `pr` in one workflow. TRIGGER when: user says
@@ -61,7 +61,7 @@ Invoke `Skill(skill: "commit", args: "<linear-issue>")`, passing the Linear
 slug if one was provided. Pass `--staged` if `--no-pr` was passed.
 
 Skip this step if the working tree is already clean because the changes were
-committed before `ship` was invoked; the review in Step 2 still runs against
+committed before `ship-pr` was invoked; the review in Step 2 still runs against
 the committed diff.
 
 ## Step 4: Ship

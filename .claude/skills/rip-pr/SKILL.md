@@ -1,10 +1,10 @@
 ---
-name: rip
+name: rip-pr
 description: >
   Commit and open a pull request at maximum speed, skipping review, Pulse and
   the local test suite. For low-blast-radius changes only. TRIGGER when: user
   says "rip it", "rip this", "fast PR", "no CI, fast". SKIP: anything that
-  fails the blast-radius test below (use `ship`).
+  fails the blast-radius test below (use `ship-pr`).
 disable-model-invocation: false
 allowed-tools: Bash, Read, Edit, Write, Skill
 argument-hint: "[--no-pr] [linear-issue]"
@@ -23,8 +23,8 @@ Parse `$ARGUMENTS`:
 Size the change by what it can break, not by how many lines it touches. A
 one-line edit to shared Prod infrastructure is a small diff with wide reach.
 
-**Abort and tell the user to run `/ship` instead** when the change touches any
-of these:
+**Abort and tell the user to run `/ship-pr` instead** when the change touches
+any of these:
 
 - A migration, backfill, or anything that runs against Prod rows
 - Auth, secrets, IAM, or any permission widening
@@ -74,7 +74,7 @@ to the change: a trivial change gets a single declarative sentence, and
 anything with a non-obvious reason gets that reason. Use `--body-file` for
 anything longer than one line.
 
-**Never merge.** Invoking `rip` approves the push and the PR, nothing beyond
+**Never merge.** Invoking `rip-pr` approves the push and the PR, nothing beyond
 that.
 
 ## Step 4: Report

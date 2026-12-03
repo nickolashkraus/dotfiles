@@ -35,7 +35,7 @@ Both must hold before a window opens. If either fails, say which and stop.
   request yet. There is nothing to review against, and the window would be
   named after a branch whose number does not exist.
 
-Neither is this skill's job to perform: `ship` and `pr` own running CI and
+Neither is this skill's job to perform: `ship-pr` and `pr` own running CI and
 creating the pull request. This skill only refuses to run before they have.
 
 ## Step 1: Resolve the worktree and the pull request

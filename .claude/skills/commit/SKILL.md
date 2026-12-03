@@ -3,7 +3,7 @@ name: commit
 description: >
   Create a Git commit from the current changes. TRIGGER when: user says
   "commit", staged or unstaged changes need a commit message. SKIP: user wants
-  commit + push + open PR in one shot (use `ship`).
+  commit + push + open PR in one shot (use `ship-pr`).
 disable-model-invocation: false
 allowed-tools: Bash, Read
 argument-hint: "[--staged] [linear-issue]"

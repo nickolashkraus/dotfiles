@@ -3,7 +3,7 @@ name: pr
 description: >
   Create a branch and pull request from the current commits. TRIGGER when: user
   has commits ready and wants a branch + push + PR. SKIP: still need to commit
-  (use `commit`) or want the full pipeline (use `ship`).
+  (use `commit`) or want the full pipeline (use `ship-pr`).
 disable-model-invocation: false
 allowed-tools: Bash, Read
 argument-hint: "[--no-pulse] [--worktree] [linear-issue]"
@@ -67,7 +67,7 @@ If already on a non-default branch, push it. Otherwise:
    c. Change to the worktree: `cd ../<branch>`
    All subsequent steps happen in the worktree.
 3. Otherwise, create and check out the branch. If the commits were made on the
-   default branch (e.g., `ship` committed there before calling this skill),
+   default branch (e.g., `ship-pr` committed there before calling this skill),
    move the default branch back so the commits live only on the new branch:
    `git branch -f <default-branch> origin/<default-branch>`.
 4. Push.
