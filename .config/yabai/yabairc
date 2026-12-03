@@ -103,16 +103,21 @@ yabai -m config debug_output                  off
 # Rules
 # Grid Format: <rows>:<cols>:<start-x>:<start-y>:<width>:<height>
 ###############################################################################
+# Slack gets no grid. Once its window closes, ctrl - 4 reopens it as a new
+# window, and a grid resized it every time. Without one, Slack restores the
+# bounds it saved.
 if [ "$display_count" -gt 1 ]; then
   # Do not force a display on iTerm2. Restored windows must stay on whichever
   # display they were placed on; a display property here re-yanks them on every
   # yabai restart (login, dock handshake, display wake). The catch-all rule
   # excludes iTerm2 so its display=^2 does not capture it instead.
-  yabai -m rule --add app!="^iTerm2$"         manage=off display=^2 sub-layer=below grid=24:12:2:6:8:12
+  yabai -m rule --add app!="^(iTerm2|Slack)$" manage=off display=^2 sub-layer=below grid=24:12:2:6:8:12
+  yabai -m rule --add app="^Slack$"           manage=off display=^2 sub-layer=below
   yabai -m rule --add app="^iTerm2$"          manage=on
   yabai -m rule --add app="^System Settings$" manage=off display=^2 sub-layer=below grid=12:24:0:0:0:6
 else
-  yabai -m rule --add app=".*"                manage=off sub-layer=normal grid=20:20:1:1:18:18
+  yabai -m rule --add app!="^Slack$"          manage=off sub-layer=normal grid=20:20:1:1:18:18
+  yabai -m rule --add app="^Slack$"           manage=off sub-layer=normal
   yabai -m rule --add app="^iTerm2$"          manage=off sub-layer=normal grid=1:1:0:0:1:1
   yabai -m rule --add app="^System Settings$" manage=off sub-layer=normal grid=12:24:0:0:0:6
 fi
