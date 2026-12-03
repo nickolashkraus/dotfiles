@@ -8,6 +8,37 @@ behavior-focused. Invoke the relevant skill when you need the procedure:
 Proxy), `fh-databricks`, `fh-datadog`, `fh-kubernetes` (GKE kubeconfig) and
 `fh-accounts` (my FH user and Dev QA accounts).
 
+## Function Health Connectors
+
+The claude.ai connectors on my personal account (Gmail, Calendar, Drive,
+Slack) are signed in to my personal accounts. The Function Health ones live
+on the Enterprise seat behind `claude-fh`. Retrieve FH data from them with a
+headless `claude-fh` call, and do the rest of the work in the personal
+session.
+
+- **Call**: Run this from Bash. It is the `claude-fh` wrapper without the
+  interactive shell that `zsh -ic` would need. Name `opus`, since the FH org
+  default is Sonnet.
+
+  ```bash
+  CLAUDE_CONFIG_DIR="$HOME/.claude-fh" claude \
+    --dangerously-skip-permissions -p --model opus "<prompt>"
+  ```
+- **Retrieval only**: The prompt names the tools, the queries, the window and
+  the exact shape of the reply. The analysis, writing and decisions stay in
+  the personal session. The call sends, posts and edits nothing unless the
+  prompt assigns one named write, and the usual rules still bind it (Slack
+  drafts only, no permanent deletes).
+- **Not SendMessage**: Sessions register under their own config directory
+  (`~/.claude/sessions`, `~/.claude-fh/sessions`), so a personal session and
+  a `claude-fh` session cannot list or message each other.
+- **Large reads**: Split a big retrieval into several calls run in the
+  background, each writing its result to the scratchpad. One Bash call times
+  out after 10 minutes.
+- **Drive**: Read FH Drive with `GWS_PROFILE=function gws`, per
+  @rules/gws.md. The FH Drive connector writes only files it created, so it
+  cannot move or rename Gemini notes either.
+
 ## Reading Prod Data
 
 When a question needs a service's own Prod rows (whether a migration ran,
