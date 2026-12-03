@@ -126,10 +126,11 @@ iterations.
 
 Once **all** local verification passes (CI fixes and bot comment fixes), commit
 and push in a single push. Always create a new commit rather than amending and
-force-pushing, so that review history and prior CI runs are preserved. Then go
-back to Step 2 and wait for all checks to complete before taking further
-action. Keep iterating until every check passes and all bot comments are
-addressed.
+force-pushing, so that review history and prior CI runs are preserved. Right
+after the push, follow "Resolve fixed bot threads" in PROCEDURES.md for every
+finding the push fixed. Then go back to Step 2 and wait for all checks to
+complete before taking further action. Keep iterating until every check
+passes and all bot comments are addressed.
 
 Commit per @~/.claude/rules/git.md. The body should explain which bot comments
 were addressed and why.

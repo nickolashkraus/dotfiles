@@ -123,7 +123,10 @@ around.
 The one exception is `pulse-review` failing with the title "Owner approval
 required". That is the risk-tier gate (medium-high and above), not a finding,
 and no commit clears it. Once its review shows zero critical and zero
-should-fix, report the tier and the owning team and stop.
+should-fix, report the tier and the owning team and stop. A `beat/<pack>`
+check titled "Owner approval required" (and the parent `beat` job failing with
+it) is the same kind of gate: a repo writer's approval clears it, so report the
+held rule and stop once its finding has a reply.
 
 **IMPORTANT**: Never close and reopen a PR to retrigger CI. It rewrites
 timestamps, fires PR-lifecycle webhooks with side effects, and leaves the
@@ -290,6 +293,49 @@ substantiates the decision:
 
 Do not fabricate an Evidence section when no external documentation is
 relevant.
+
+## Resolve fixed bot threads
+
+Resolve the review thread of every bot finding you fixed, without asking.
+Nickolas does not read fixed findings, so an open thread is only noise. Do it
+right after the push that carries the fix, never before, so a resolved thread
+always has its fix on GitHub.
+
+- **Fixed**: Resolve
+- **Dismissed**: Leave open with its reply, so a human reviewer sees the
+  reasoning
+- **Tracked** (`fix-ci-release`): Leave open with its Linear link
+
+Only inline review comments have a thread to resolve. Find the thread whose
+first comment is the finding's REST `id`:
+
+```
+gh api graphql -F owner=<owner> -F repo=<repo> -F pr=<pr-number> -f query='
+  query($owner: String!, $repo: String!, $pr: Int!) {
+    repository(owner: $owner, name: $repo) {
+      pullRequest(number: $pr) {
+        reviewThreads(first: 100) {
+          nodes { id isResolved comments(first: 1) { nodes { databaseId } } }
+        }
+      }
+    }
+  }' --jq '.data.repository.pullRequest.reviewThreads.nodes[]
+    | select((.isResolved | not)
+             and .comments.nodes[0].databaseId == <comment-id>) | .id'
+```
+
+Then resolve it, and confirm the mutation printed `true`:
+
+```
+gh api graphql -F id=<thread-id> -f query='
+  mutation($id: ID!) {
+    resolveReviewThread(input: {threadId: $id}) { thread { isResolved } }
+  }' --jq '.data.resolveReviewThread.thread.isResolved'
+```
+
+For several threads, pipe the IDs into `while read -r id; do ...; done`. Do not
+write `for id in $ids`: zsh does not split an unquoted variable, so the loop
+runs once with every ID in one argument and resolves nothing.
 
 ## Durable comment link format
 

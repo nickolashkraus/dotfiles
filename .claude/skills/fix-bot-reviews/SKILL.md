@@ -105,6 +105,10 @@ which bot comments were fixed and which were dismissed (with reasons).
 
 Print the fix PR URL.
 
+Then follow "Resolve fixed bot threads" in PROCEDURES.md on the **original**
+PR, for every finding the fix PR fixes. The threads live there, not on the fix
+PR.
+
 ## Step 8: Hand off to `fix-ci`
 
 Invoke `Skill(skill: "fix-ci", args: "<new-pr-ref>")` on the fix PR (pass the
