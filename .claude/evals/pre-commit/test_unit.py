@@ -57,15 +57,21 @@ def git_env() -> dict[str, str]:
 
 
 def run_hook(
-    root: Path, files: dict[str, str], yaml_module: str
+    root: Path,
+    files: dict[str, str],
+    yaml_module: str,
+    links: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
-    """Stage `files` in a new repo under `root` and run the hook there."""
+    """Stage `files` and `links` in a new repo and run the hook there."""
     repo = Path(tempfile.mkdtemp(dir=root))
     env = git_env()
     subprocess.run(["git", "init", "-q", str(repo)], check=True, env=env)
     for name, text in files.items():
         (repo / name).parent.mkdir(parents=True, exist_ok=True)
         (repo / name).write_text(text)
+    for name, target in (links or {}).items():
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).symlink_to(target)
     subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True, env=env)
     stub = repo.with_name(repo.name + "-stub")
     stub.mkdir()
@@ -192,6 +198,15 @@ def run(root: Path) -> int:
         for needle in needles:
             check(f"{name}: reports {needle!r}", needle in r.stderr, detail)
         check(f"{name}: no yaml warning", "yaml" not in r.stderr, detail)
+
+    r = run_hook(
+        root,
+        {".claude/hooks/a.py": "x = 1\n"},
+        NO_YAML,
+        links={".codex/hooks/a.py": "../../.claude/hooks/a.py"},
+    )
+    detail = f"exit {r.returncode}: {r.stderr.strip()[:300]}"
+    check("symlinked Python is skipped: exit 0", r.returncode == 0, detail)
 
     r = run_hook(root, {"skills/x/SKILL.md": SKILL_NO_DESCRIPTION}, NO_YAML)
     lines = r.stderr.splitlines()

@@ -53,10 +53,16 @@ REF_LINK_SHORTHAND_RE = re.compile(r"\[[^\]\n]+\]\[\]")
 
 
 def staged_files() -> list[Path]:
+    """Staged regular files. A symlink's blob is its target path, not code."""
     out = subprocess.check_output(
-        ["git", "diff", "--cached", "--name-only", "--diff-filter=ACM", "-z"]
+        ["git", "diff", "--cached", "--raw", "--diff-filter=ACM", "-z"]
     )
-    return [Path(p) for p in out.decode().split("\0") if p]
+    fields = out.decode().split("\0")
+    return [
+        Path(path)
+        for meta, path in zip(fields[::2], fields[1::2])
+        if meta.split()[1] != "120000"
+    ]
 
 
 def staged_content(path: Path) -> str:
