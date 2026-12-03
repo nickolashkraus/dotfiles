@@ -12,6 +12,7 @@
   "permissions": {
     "defaultMode": "bypassPermissions"
   },
+  "model": "fable",
   "availableModels": [
     "opus",
     "fable"
@@ -98,7 +99,7 @@
           {
             "type": "command",
             "command": "~/.claude/hooks/confirm-risky.py",
-            "timeout": 5,
+            "timeout": 20,
             "onFailure": "block"
           }
         ]
@@ -161,16 +162,29 @@
   "effortLevel": "high",
   "modelSettings": {
     "claude-opus-5": {
-      "effortLevel": "xhigh"
+      "effortLevel": "xhigh",
+      "autoCompactWindow": "auto"
     },
     "claude-opus-5-5": {
-      "effortLevel": "xhigh"
+      "effortLevel": "xhigh",
+      "autoCompactWindow": "auto"
     },
     "claude-fable-5-1": {
-      "effortLevel": "xhigh"
+      "effortLevel": "xhigh",
+      "autoCompactWindow": "auto"
     },
     "claude-fable-5-2": {
-      "effortLevel": "xhigh"
+      "effortLevel": "xhigh",
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-7": {
+      "autoCompactWindow": "auto"
     }
   },
   "awaySummaryEnabled": false,
