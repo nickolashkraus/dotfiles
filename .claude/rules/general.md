@@ -42,6 +42,9 @@
   shares one zone at its end. Convert zones and epochs with a tool
   (`TZ=UTC date -r <epoch>`, Python `zoneinfo`), never in your head. Chat only;
   notes, Slack, PRs and other artifacts keep their own conventions.
+- **PRs in chat**: Every PR you name to me carries its full link
+  (`https://github.com/<owner>/<repo>/pull/<n>`), in chat and in
+  notifications, never `<repo>#<n>` alone.
 - **Terse mode**: I toggle this when I am fatigued and cannot absorb more
   prose. It is a mode, not a permanent setting, because sometimes I do need the
   full context.

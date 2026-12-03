@@ -22,9 +22,10 @@
   or ` — ` as the lead-in separator.
 - Write "ID" in prose, never "id" or "Id". Code references in backticks keep
   their verbatim casing (`id`, `user_id`, `userId`).
-- Capitalize the first word of a suggested prompt, the tab-completion text
-  Claude Code offers as my next message (`Commit and push`, never `commit and
-  push`).
+- Capitalize the first word of a suggested prompt or reply: the
+  tab-completion text Claude Code offers as my next message (`Commit and
+  push`, never `commit and push`), and any reply chat or a notification tells
+  me to give (Say "Post", never Say "post").
 - American spellings, not British. Watch `-ize` over `-ise`
   (canonicalize, normalize), `-or` over `-our` (behavior, color), `-ed` over
   `-led` (modeled, labeled, canceled), and `-er` over `-re` (center).
@@ -33,7 +34,9 @@
 ## Rules
 
 - Em and en dashes are fine where they are the right punctuation.
-- Never use smart quotes, only straight quotes.
+- Use only straight ASCII single quotes (U+0027) and double quotes (U+0022)
+  in all generated text, including chat. Use the straight single quote for
+  apostrophes in contractions and possessives.
 - Use American English spellings in all prose. The common pairs: `-ize` and
   `-ization` over `-ise` and `-isation` (canonicalize, normalize, organize,
   recognize, prioritize), `-or` over `-our` (behavior, color, favor), a single
