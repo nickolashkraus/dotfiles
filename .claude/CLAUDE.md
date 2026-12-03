@@ -5,6 +5,7 @@ applies to all projects on this machine.
 
 ## Rules
 
+- @rules/agents.md
 - @rules/coding.md
 - @rules/email.md
 - @rules/function-health.md
