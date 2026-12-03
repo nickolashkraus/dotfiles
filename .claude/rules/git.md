@@ -318,6 +318,10 @@ sections as needed:
 - `## Implementation Details` for how it works, with commands or code examples.
 - `## References` for links to documentation, related issues, or specs.
 
+**NOTE**: Never add local Pulse findings (a `pulse-review` run, what it
+flagged, fixed or left) to a PR description. They are noise there; the bot
+reviews the PR itself.
+
 Do not add a `## Testing`, `## Tests`, or `## Test plan` section. Tests are
 visible in the diff and CI; restating them in prose adds noise without adding
 context the reviewer can't already see.

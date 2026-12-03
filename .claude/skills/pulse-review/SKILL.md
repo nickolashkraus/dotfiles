@@ -119,7 +119,9 @@ Leave, specifically:
 - Style, naming, comment-coverage and test-coverage findings.
 - Anything you would answer with "correct in general, not here".
 
-Note what you left and why, in one line each, for the PR description. There is
+Report what you left and why, one line each, in chat. **NOTE**: Never put
+local Pulse findings in the PR description. They are noise there: the bot
+reviews the PR from scratch, and a reviewer cannot act on a local run. There is
 no PR yet, so there is nothing to reply to.
 
 ## Step 4: Do not re-run
