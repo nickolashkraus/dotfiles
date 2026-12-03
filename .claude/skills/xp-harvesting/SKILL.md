@@ -347,7 +347,7 @@ project `domains/function/projects/xp-harvesting` (its `README.md`). Its
 `reviews/run.sh <repo> <number>` runs a drafting session and then an
 adversarial pass, both headless on the Function seat, and writes
 `reviews/<repo>-<number>.md`. Nothing reaches GitHub until Nickolas approves
-each review, except the clean approval the `inbound` skill posts under the
+each review, except the clean approval the `inbox` skill posts under the
 standing approval in step 5 of that pipeline. Findings from the first full
 run, 2026-11-18:
 
@@ -360,7 +360,9 @@ run, 2026-11-18:
   8 minutes per PR. `run.sh` skips a finished file, so a stopped batch resumes
   from the same list. Five at a time was too many.
 - **Decide**: Apply "Text That Gets Posted" in `reviews/brief.md` again
-  when writing `## To Post`. Nickolas rewrote every approval posted that
+  when writing `## To Post`, and count every body and inline comment
+  against its soft and hard limits there. A hard limit blocks posting.
+  Nickolas rewrote every approval posted that
   day: each body became `LGTM 👍🏼`, a non-blocking question was deleted
   and the ask after a nit was cut. The COMMENT with concrete findings went
   out unchanged. On 2026-12-02 he called a batch "Exceptional! Perfect
