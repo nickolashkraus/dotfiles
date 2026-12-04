@@ -359,9 +359,11 @@ run, 2026-11-18:
   `<repo> <number>` per line. Both sessions together cost about $5 and
   8 minutes per PR. `run.sh` skips a finished file, so a stopped batch resumes
   from the same list. Five at a time was too many.
-- **Decide**: Apply "Text That Gets Posted" in `reviews/brief.md` again
-  when writing `## To Post`, and count every body and inline comment
-  against its soft and hard limits there. A hard limit blocks posting.
+- **Decide**: Walk each finding's Path from the entry point at the head
+  before it goes into `## To Post` (README, step 4). Apply "Text That Gets
+  Posted" in `reviews/brief.md` again when writing `## To Post`, and count
+  every body and inline comment against its soft and hard limits there.
+  A hard limit blocks posting.
   Nickolas rewrote every approval posted that
   day: each body became `LGTM 👍🏼`, a non-blocking question was deleted
   and the ask after a nit was cut. The COMMENT with concrete findings went
