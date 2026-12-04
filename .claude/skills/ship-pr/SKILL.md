@@ -66,7 +66,7 @@ the committed diff.
 
 ## Step 4: Ship
 
-If `--no-pr` was passed: run the repo's full local CI per "Pushing" in
+If `--no-pr` was passed: run the repo's local CI per "Pushing" in
 @~/.claude/rules/git.md, and once it passes, push to the current branch.
 
 ```

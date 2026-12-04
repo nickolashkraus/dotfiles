@@ -66,8 +66,8 @@ For each repo, record:
 ## Step 2: Fan out one agent per repo
 
 Spawn one `general-purpose` agent per repo with `model: "opus"`, at most two at
-a time, named `pr-<repo-short>`: each runs a full test suite, and five at once
-beside other sessions made the machine unusable.
+a time, named `pr-<repo-short>`: five at once beside other sessions made the
+machine unusable.
 
 `Agent` subagents run on this session's account, and only the Function seat
 counts in the Vibe Check AI-usage report. To put the spend there, run each
@@ -100,9 +100,10 @@ Each brief must carry:
   `worktree-links` and work through the `~/w` link. Branch names are short
   hyphenated descriptions, no Linear slug. Never check out or edit in the
   default worktree; one agent detached `~/w/mam` by mistake.
-- **Local CI**: The full suite exactly as `.github/workflows/*` runs it,
-  through the project runner. For a bug fix, break the fix and watch the test
-  fail. Run `pulse-review` once for runtime changes; skip it for docs. In
+- **Local CI**: The workflow's lint and type checks and the tests that cover
+  the change, per "Pushing" in `rules/git.md`, through the project runner.
+  For a bug fix, break the fix and watch the test fail. Run `pulse-review`
+  once for runtime changes; skip it for docs. In
   member-journey-services, run pytest under `env -u XDG_CONFIG_HOME`: the
   release-gate tests move `HOME` but not `XDG_CONFIG_HOME`, so their
   `git config --global` writes otherwise land in the real

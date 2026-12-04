@@ -45,9 +45,9 @@ Skip this step for non-Function-Health repos and for the pulse repo itself.
 
 ## Step 4: Create the branch and push
 
-Before any push, run the repo's full local CI per "Pushing" in
+Before any push, run the repo's local CI per "Pushing" in
 @~/.claude/rules/git.md, and do not push until it passes. Skip this run only
-when Step 3's `pulse-review` ran the full local CI after its last fix; when it
+when Step 3's `pulse-review` ran local CI after its last fix; when it
 ran none (it opted out, or found nothing to fix), run it here.
 
 If already on a non-default branch, push it. Otherwise:

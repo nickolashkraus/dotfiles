@@ -158,14 +158,23 @@ before merging.
 Always run CI (tests, linting) locally before pushing. Do not push code that
 you have not verified passes the project's CI.
 
-Run the **full** repo lint and test suite, not file-scoped invocations. For
-Python repos that means `ruff format --check .` and `ruff check .` across the
-whole repo, plus the full pytest suite (e.g., `poetry run python -m pytest
---no-cov`), and `poetry run pyright` where it applies. Narrow invocations like
-`ruff format <changed_files>` miss reformat-needed files that the editor never
-surfaced, and the CI lint baseline may still flag them. If the local
-environment is broken (missing DB password, services down), fix it before
-pushing rather than skipping verification.
+Run lint, format and type checks across the whole repo, since they are fast:
+`ruff format --check .`, `ruff check .` and `pyright` where it applies.
+Narrow invocations like `ruff format <changed_files>` miss reformat-needed
+files that the editor never surfaced, and the CI lint baseline may still flag
+them.
+
+Run only the tests that cover the change: the changed modules' test files, or
+the touched service's suite in a monorepo. CI runs the full suite on push, so
+a full local run is almost never needed. Reach for it only when the change
+touches shared code with many importers, test fixtures or configuration, or
+when CI cannot run the suite. Send each run's output to a file the first time,
+so reading a summary never means running tests again. On 2026-12-04 a one-file
+member-journey-services fix took 58 minutes, 32 of them running all four
+services' suites serially three times, once only to recover a summary.
+
+If the local environment is broken (missing DB password, services down), fix
+it before pushing rather than skipping verification.
 
 Never invoke a linter or type checker as a bare binary off `PATH`. Always go
 through the project's runner (`uv run ruff`, `uvx ruff`, `poetry run ruff`),
