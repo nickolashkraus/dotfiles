@@ -152,6 +152,10 @@
   "outputStyle": "Concise",
   "feedbackSurveyRate": 0,
   "spinnerTipsEnabled": false,
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/hooks/statusline-rate-limits.sh"
+  },
   "syntaxHighlightingDisabled": false,
   "spellcheck": {
     "enabled": true,

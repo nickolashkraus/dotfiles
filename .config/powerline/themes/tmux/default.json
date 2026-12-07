@@ -2,6 +2,22 @@
   "segments": {
     "right": [
       {
+        "function": "ai_usage.claude",
+        "name": "claude"
+      },
+      {
+        "function": "ai_usage.claude",
+        "name": "claude_fh",
+        "args": {
+          "config_dir": "~/.claude-fh",
+          "name": "Claude FH"
+        }
+      },
+      {
+        "function": "ai_usage.codex",
+        "name": "codex"
+      },
+      {
         "function": "powerline.segments.common.net.hostname"
       }
     ]
