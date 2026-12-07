@@ -8,5 +8,8 @@ Google Chrome/theme/Cached Theme.pak
 *.py[cod]
 __pycache__/
 
+# Temporary toolchains created by the installer tests.
+/.daemon-test-*/
+
 # Claude-managed synced skills, regenerated locally and not user-authored.
 .claude/skills/synced/

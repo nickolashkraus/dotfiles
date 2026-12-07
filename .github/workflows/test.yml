@@ -7,8 +7,11 @@ on:
 
 jobs:
   unit:
-    name: hook unit tests
-    runs-on: ubuntu-latest
+    name: hook unit tests (${{ matrix.os }})
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,6 +33,10 @@ jobs:
         run: python3 .claude/evals/session-start-state/test_unit.py
       - name: Run claude-resurrect unit tests
         run: python3 .claude/evals/claude-resurrect/test_unit.py
+      - name: Run Codex hook and installer tests
+        run: python3 -m unittest discover -s .codex/tests
+      - name: Run dotfiles install and shell profile tests
+        run: python3 -m unittest discover -s tests
 
   lint:
     name: ruff
@@ -42,6 +49,10 @@ jobs:
       - name: Install ruff
         run: pip install ruff==0.17.5
       - name: Lint
-        run: ruff check .claude
+        run: |
+          ruff check .claude
+          ruff check --config .claude/ruff.toml .codex .codex/install tests
       - name: Check formatting
-        run: ruff format --check .claude
+        run: |
+          ruff format --check .claude
+          ruff format --check --config .claude/ruff.toml .codex .codex/install tests

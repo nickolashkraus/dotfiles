@@ -8,7 +8,15 @@
     <array>
       <string>/bin/sh</string>
       <string>-c</string>
-      <string>export PATH="$HOME/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"; exec codex app-server daemon start</string>
+      <string>
+cli=codex
+PATH="$HOME/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:${PATH:-/usr/bin:/bin:/usr/sbin:/sbin}"
+if [ -f "$HOME/.codex/daemon-command" ]; then
+  { IFS= read -r cli &amp;&amp; IFS= read -r PATH; } &lt; "$HOME/.codex/daemon-command" || exit 1
+fi
+export PATH
+exec "$cli" app-server daemon start
+      </string>
     </array>
     <!-- The managed daemon reads this Mac's saved remote control preference. -->
     <key>RunAtLoad</key>

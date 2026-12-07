@@ -252,17 +252,42 @@ run ln -s "${dotfiles}/.config/borders/bordersrc" "${XDG_CONFIG_HOME}/borders/bo
 #   * .config/gcloud/configurations/config_function-prod
 #   * .config/gcloud/configurations/config_personal
 ###############################################################################
+# Seed missing profiles and detach links created by older versions. gcloud
+# rewrites these files during normal use, so each machine needs its own copy.
+# shellcheck disable=SC2329 # Invoked through run.
+function install_gcloud_profile() {
+  local source=$1 destination=$2 temp
+  if [[ -f "${destination}" && ! -L "${destination}" && ! "${destination}" -ef "${source}" ]]; then
+    return 0
+  fi
+  if [[ -e "${destination}" || -L "${destination}" ]]; then
+    if [[ ! -L "${destination}" || ! "${destination}" -ef "${source}" ]]; then
+      echo "install: conflicting gcloud profile at ${destination}" >&2
+      return 1
+    fi
+  fi
+  temp=$(mktemp "${destination}.XXXXXX") || return 1
+  # mktemp creates a private file. Replace the old link without writing
+  # through it. For a new profile, preserve any concurrently created file.
+  if cat "${source}" >"${temp}"; then
+    if [[ -L "${destination}" && "${destination}" -ef "${source}" ]]; then
+      mv -f "${temp}" "${destination}" && return 0
+    elif ln "${temp}" "${destination}"; then
+      rm -f "${temp}"
+      return
+    fi
+  fi
+  rm -f "${temp}"
+  return 1
+}
+
 gcloud_config_dir="${XDG_CONFIG_HOME}/gcloud/configurations"
-check_file_exists "${dotfiles}/.config/gcloud/configurations/config_default" || exit 1
-check_file_exists "${dotfiles}/.config/gcloud/configurations/config_function-dev" || exit 1
-check_file_exists "${dotfiles}/.config/gcloud/configurations/config_function-prod" || exit 1
-check_file_exists "${dotfiles}/.config/gcloud/configurations/config_personal" || exit 1
-rm -rf "${gcloud_config_dir}" || true
-mkdir -p "${gcloud_config_dir}"
-run ln -s "${dotfiles}/.config/gcloud/configurations/config_default" "${gcloud_config_dir}/config_default"
-run ln -s "${dotfiles}/.config/gcloud/configurations/config_function-dev" "${gcloud_config_dir}/config_function-dev"
-run ln -s "${dotfiles}/.config/gcloud/configurations/config_function-prod" "${gcloud_config_dir}/config_function-prod"
-run ln -s "${dotfiles}/.config/gcloud/configurations/config_personal" "${gcloud_config_dir}/config_personal"
+mkdir -p "${gcloud_config_dir}" || exit 1
+for profile in default function-dev function-prod personal; do
+  template="${dotfiles}/.config/gcloud/configurations/config_${profile}"
+  check_file_exists "${template}" || exit 1
+  run install_gcloud_profile "${template}" "${gcloud_config_dir}/config_${profile}"
+done
 
 ###############################################################################
 # GitHub CLI Configuration
@@ -374,19 +399,21 @@ run launchctl bootstrap "gui/$(id -u)" \
 
 launchctl bootout "gui/$(id -u)/io.nickolaskraus.inbound-watchdog" 2>/dev/null || true
 rm -f "${HOME}/Library/LaunchAgents/io.nickolaskraus.inbound-watchdog.plist" || true
-rm -f "${HOME}/Library/LaunchAgents/io.nickolaskraus.inbox-watchdog.plist" || true
-run ln -s "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.inbox-watchdog.plist" \
-  "${HOME}/Library/LaunchAgents/io.nickolaskraus.inbox-watchdog.plist"
-launchctl bootout "gui/$(id -u)/io.nickolaskraus.inbox-watchdog" 2>/dev/null || true
-run launchctl bootstrap "gui/$(id -u)" \
-  "${HOME}/Library/LaunchAgents/io.nickolaskraus.inbox-watchdog.plist"
-
-rm -f "${HOME}/Library/LaunchAgents/io.nickolaskraus.codex-daemon.plist" || true
-run ln -s "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.codex-daemon.plist" \
-  "${HOME}/Library/LaunchAgents/io.nickolaskraus.codex-daemon.plist"
-launchctl bootout "gui/$(id -u)/io.nickolaskraus.codex-daemon" 2>/dev/null || true
-run launchctl bootstrap "gui/$(id -u)" \
-  "${HOME}/Library/LaunchAgents/io.nickolaskraus.codex-daemon.plist"
+# shellcheck disable=SC2329 # Invoked through run.
+function reload_agent() {
+  local source="${dotfiles}/Library/LaunchAgents/$1.plist"
+  local plist="${HOME}/Library/LaunchAgents/$1.plist"
+  if [[ ! -L "${plist}" || ! "${plist}" -ef "${source}" ]]; then
+    if [[ -e "${plist}" || -L "${plist}" ]]; then
+      echo "install: conflicting LaunchAgent at ${plist}" >&2
+      return 1
+    fi
+    ln -s "${source}" "${plist}" || return 1
+  fi
+  launchctl bootout "gui/$(id -u)/$1" 2>/dev/null || true
+  launchctl bootstrap "gui/$(id -u)" "${plist}"
+}
+run reload_agent io.nickolaskraus.inbox-watchdog
 
 ###############################################################################
 # mpv Configuration
@@ -571,7 +598,10 @@ done
 run git -C "${dotfiles}" config core.hooksPath .claude/git-hooks
 
 # Install shared Codex defaults for the personal and Function Health accounts.
-run "${dotfiles}/.codex/install"
+codex_profile_ready=false
+if run env CODEX_HOME="${HOME}/.codex" "${dotfiles}/.codex/install"; then
+  codex_profile_ready=true
+fi
 run env CODEX_HOME="${HOME}/.codex-fh" "${dotfiles}/.codex/install"
 
 ###############################################################################
@@ -665,7 +695,65 @@ echo -e "${white}###############################################################
 echo -e "${white}Installing and upgrading npm packages...${reset}" >&2
 echo -e "${white}####################################################################${reset}" >&2
 check_command_exists "npm" || exit 1
-run npm install -g @openai/codex
+# Resolve version-manager shims before persisting a launchd executable.
+# shellcheck disable=SC2329 # Called by configure_codex_daemon through run.
+function daemon_executable() {
+  python3 - "$1" <<'PYTHON'
+import os
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1]).resolve(strict=True)
+roots = [Path("/tmp").resolve(), Path("/private/var/folders")]
+if os.environ.get("TMPDIR"):
+    roots.append(Path(os.environ["TMPDIR"]).resolve())
+if any(root == path or root in path.parents for root in roots):
+    sys.exit(f"install: refusing temporary daemon executable {path}")
+print(path)
+PYTHON
+}
+
+# launchd starts without the installer's PATH. Remember the npm prefix's
+# executable and the directory of its Node interpreter for this machine.
+# shellcheck disable=SC2329 # Invoked through run.
+function configure_codex_daemon() {
+  local prefix cli node runtime_path temp
+  prefix=$(npm prefix -g) || return 1
+  cli="${prefix}/bin/codex"
+  if [[ ! -f "${cli}" || ! -x "${cli}" ]]; then
+    # Also support a standalone CLI or a Homebrew installation.
+    cli=$(type -P codex) || {
+      echo "install: cannot find an executable Codex CLI" >&2
+      return 1
+    }
+  fi
+  cli=$(daemon_executable "${cli}") || return 1
+  if [[ -d "${HOME}/.codex/daemon-command" ]]; then
+    echo "install: expected a file at ${HOME}/.codex/daemon-command" >&2
+    return 1
+  fi
+  runtime_path="${cli%/*}:${HOME}/bin:${HOME}/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+  if node=$(type -P node); then
+    node=$(daemon_executable "${node}") || return 1
+    runtime_path="${node%/*}:${runtime_path}"
+  fi
+
+  # Exercise the actual launcher and subcommand under login conditions
+  # without starting a second daemon.
+  env -i HOME="${HOME}" PATH="${runtime_path}" "${cli}" app-server daemon start --help >/dev/null || return 1
+  temp=$(mktemp "${HOME}/.codex/daemon-command.XXXXXX") || return 1
+  if printf '%s\n' "${cli}" "${runtime_path}" >"${temp}" && mv -f "${temp}" "${HOME}/.codex/daemon-command"; then
+    return 0
+  fi
+  rm -f "${temp}"
+  return 1
+}
+
+if run npm install -g @openai/codex && [[ ${codex_profile_ready} == true ]]; then
+  if run configure_codex_daemon; then
+    run reload_agent io.nickolaskraus.codex-daemon
+  fi
+fi
 run npm install -g cspell
 run npm install -g eslint
 run npm install -g prettier

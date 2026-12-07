@@ -10,10 +10,8 @@
 #   See: https://cloud.google.com/cli
 #
 # INSTALLATION
-#   Symlink file to $XDG_CONFIG_HOME/gcloud/configurations/config_function-prod
-#
-#     ln -s .config/gcloud/configurations/config_function-prod \
-#       ${XDG_CONFIG_HOME}/gcloud/configurations/config_function-prod
+#   Run the dotfiles installer to seed this profile in the local gcloud
+#   configurations directory. Later installs preserve local settings.
 ###############################################################################
 [core]
 account = nickolas.kraus@functionhealth.com
