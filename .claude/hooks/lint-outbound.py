@@ -18,14 +18,21 @@ This hook also owns every check that requires counting characters
 (commit-subject length, commit-body wrap, Markdown table column padding),
 measured deterministically on the raw SOURCE text. rule-check.py's LLM pass is
 explicitly told not to do character arithmetic.
+
+`--file PATH...` lints Markdown that a script, `sed` or Python wrote, which no
+hook sees. `--after-bash` is the PostToolUse pass that does the same for the
+Markdown files a Bash command names, reporting only the lines it changed.
 """
 
 from __future__ import annotations
 
+import difflib
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 import time
 from collections.abc import Iterable
 from pathlib import Path
@@ -1558,11 +1565,14 @@ def existing_file_lines(tool_name: str, tool_input: dict) -> frozenset[str]:
     return frozenset(line.strip() for line in text.splitlines() if line.strip())
 
 
-def collect_violations(tool_name: str, tool_input: dict) -> list[str]:
+def collect_violations(
+    tool_name: str, tool_input: dict, existing: frozenset[str] | None = None
+) -> list[str]:
     """Run every lint over the tool's outbound fields and return the flat list
-    of violation strings."""
+    of violation strings. `existing` defaults to the target file's lines."""
     violations: list[str] = []
-    existing = existing_file_lines(tool_name, tool_input)
+    if existing is None:
+        existing = existing_file_lines(tool_name, tool_input)
     for (
         label,
         text,
@@ -1621,6 +1631,171 @@ def try_autofix_input(tool_name: str, tool_input: dict) -> dict | None:
     return new_input
 
 
+LINE_NUMBER_RE = re.compile(r" line (\d+):")
+# A Markdown path a Bash command names, such as `sed -i '' x notes/a.md` or
+# `Path("notes/a.md")` in a Python heredoc. A path held in a variable is
+# missed.
+MARKDOWN_TOKEN_RE = re.compile(r"""[^\s'"`<>|;&()=,]+\.(?:md|markdown)\b""")
+SNAPSHOT_DIR = Path(tempfile.gettempdir()) / "lint-outbound"
+# Claude's session scratchpads. Files there are working copies, and one
+# that is sent out is linted when it is (`gh ... --body-file`).
+SCRATCHPAD_ROOT = Path("/tmp").resolve() / f"claude-{os.getuid()}"
+
+
+def added_lines(before: str | None, after: str) -> set[int] | None:
+    """1-based numbers of the lines `after` adds or changes relative to
+    `before`, or None when there is no earlier version."""
+    if before is None:
+        return None
+    matcher = difflib.SequenceMatcher(
+        a=before.splitlines(), b=after.splitlines(), autojunk=False
+    )
+    added: set[int] = set()
+    for tag, _, _, start, end in matcher.get_opcodes():
+        if tag in ("replace", "insert"):
+            added.update(range(start + 1, end + 1))
+    return added
+
+
+def lint_markdown_file(path: Path, before: str | None) -> list[str]:
+    """Lint a Markdown file on disk as if it had been written with Write, and
+    report only the lines that differ from `before`, so other sessions'
+    entries in a shared file are not flagged."""
+    try:
+        after = path.read_text()
+    except (OSError, UnicodeDecodeError) as exc:
+        return [f"{path}: cannot read ({exc})"]
+    if after == before:
+        return []
+    existing = frozenset(
+        line.strip() for line in (before or "").splitlines() if line.strip()
+    )
+    added = added_lines(before, after)
+    violations = []
+    for violation in collect_violations(
+        "Write", {"file_path": str(path), "content": after}, existing
+    ):
+        line = LINE_NUMBER_RE.search(violation)
+        if added is not None and line and int(line.group(1)) not in added:
+            continue
+        violations.append(f"{path}: {violation}")
+    return violations
+
+
+def committed_text(path: Path) -> str | None:
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(path.parent), "show", f"HEAD:./{path.name}"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return result.stdout if result.returncode == 0 else None
+
+
+def lint_files(names: list[str]) -> int:
+    """`--file PATH...`: lint Markdown that a script, `sed` or Python wrote.
+    In a Git checkout only the lines changed since HEAD are reported."""
+    if not names:
+        sys.stderr.write("lint-outbound: --file needs at least one path\n")
+        return 2
+    violations: list[str] = []
+    for name in names:
+        path = Path(os.path.abspath(os.path.expanduser(name)))
+        if not path.name.endswith(MARKDOWN_EXTENSIONS):
+            sys.stderr.write(f"lint-outbound: {name}: not Markdown, skipped\n")
+            continue
+        violations.extend(lint_markdown_file(path, committed_text(path)))
+    log(f"CHECK --file paths={len(names)} violations={len(violations)}")
+    if not violations:
+        return 0
+    sys.stderr.write(
+        "Typography violations detected. Fix your own lines.\n\n"
+        + "\n".join(f"  - {v}" for v in violations)
+        + "\n\nRules: ~/.claude/rules/typography.md\n"
+    )
+    return 1
+
+
+def markdown_paths(command: str, cwd: str) -> list[Path]:
+    paths = []
+    for token in dict.fromkeys(MARKDOWN_TOKEN_RE.findall(command)):
+        path = Path(os.path.expanduser(token))
+        path = Path(os.path.abspath(path if path.is_absolute() else Path(cwd) / path))
+        if path.parent.is_dir():
+            paths.append(path)
+    return paths
+
+
+def snapshot_file(tool_use_id: str) -> Path:
+    return SNAPSHOT_DIR / f"{re.sub(r'[^A-Za-z0-9_-]', '', tool_use_id)}.json"
+
+
+def save_snapshot(payload: dict) -> None:
+    """Before a Bash call, keep the Markdown files it names, so the
+    PostToolUse pass (`--after-bash`) can lint only the lines it wrote."""
+    command = (payload.get("tool_input") or {}).get("command")
+    tool_use_id = payload.get("tool_use_id")
+    if not isinstance(command, str) or not isinstance(tool_use_id, str):
+        return
+    snapshot: dict[str, str | None] = {}
+    for path in markdown_paths(command, payload.get("cwd") or os.getcwd()):
+        try:
+            snapshot[str(path)] = path.read_text()
+        except FileNotFoundError:
+            snapshot[str(path)] = None
+        except (OSError, UnicodeDecodeError):
+            continue
+    if not snapshot:
+        return
+    try:
+        SNAPSHOT_DIR.mkdir(mode=0o700, exist_ok=True)
+        # A call another hook blocked never reaches PostToolUse.
+        for stale in SNAPSHOT_DIR.glob("*.json"):
+            if time.time() - stale.stat().st_mtime > 86400:
+                stale.unlink(missing_ok=True)
+        snapshot_file(tool_use_id).write_text(json.dumps(snapshot))
+    except OSError:
+        pass
+
+
+def after_bash() -> int:
+    """PostToolUse for Bash: lint the Markdown lines the command wrote. The
+    command already ran, so exit 2 only shows the findings to Claude."""
+    try:
+        payload = json.load(sys.stdin)
+    except (json.JSONDecodeError, ValueError):
+        return 0
+    tool_use_id = payload.get("tool_use_id")
+    if not isinstance(tool_use_id, str):
+        return 0
+    path = snapshot_file(tool_use_id)
+    try:
+        snapshot = json.loads(path.read_text())
+        path.unlink()
+    except (OSError, ValueError):
+        return 0
+    violations: list[str] = []
+    for name, before in snapshot.items():
+        if Path(name).is_file() and not Path(name).resolve().is_relative_to(
+            SCRATCHPAD_ROOT
+        ):
+            violations.extend(lint_markdown_file(Path(name), before))
+    log(f"CHECK --after-bash files={len(snapshot)} violations={len(violations)}")
+    if not violations:
+        return 0
+    sys.stderr.write(
+        "The command wrote Markdown with typography violations. Fix your own "
+        "lines.\n\n"
+        + "\n".join(f"  - {v}" for v in violations)
+        + "\n\nRules: ~/.claude/rules/typography.md\n"
+    )
+    return 2
+
+
 def main() -> int:
     try:
         payload = json.load(sys.stdin)
@@ -1632,6 +1807,9 @@ def main() -> int:
 
     if not isinstance(tool_input, dict):
         return 0
+
+    if tool_name == "Bash":
+        save_snapshot(payload)
 
     if not extract_fields(tool_name, tool_input):
         return 0
@@ -1679,4 +1857,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--file"]:
+        sys.exit(lint_files(sys.argv[2:]))
+    if sys.argv[1:] == ["--after-bash"]:
+        sys.exit(after_bash())
     sys.exit(main())

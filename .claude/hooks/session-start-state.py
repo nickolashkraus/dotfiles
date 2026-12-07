@@ -4,7 +4,8 @@
 #   SessionStart hook. Prints the state needed to answer "where did we
 #   leave off" without a ten-call reconstruction: the most recent daily
 #   compact-log entries for this repo, the newest notes in the matching
-#   agent-os project, and the open pull requests.
+#   agent-os project, the open pull requests, and a Claude login that
+#   expires within a week.
 #
 #   Written after the 2026-10-15 Entitlement-Driven Scheduling retro, which
 #   counted 39 "where did we leave off" asks against 133 compactions and 15
@@ -21,6 +22,7 @@ import os
 import re
 import subprocess
 import sys
+from datetime import UTC, datetime, timedelta
 
 LOG_ROOT = os.path.expanduser("~/nickolashkraus/agent-os/master/notes/logs")
 PROJECT_GLOB_ROOT = os.path.expanduser("~/nickolashkraus/agent-os/master/domains")
@@ -28,6 +30,11 @@ PROJECT_GLOB_ROOT = os.path.expanduser("~/nickolashkraus/agent-os/master/domains
 # Sources worth printing for. A compaction already carries its own summary
 # and PostCompact writes the log entry, so re-printing there is noise.
 SOURCES = {"startup", "resume", "clear", "fork"}
+
+# A lapsed login makes rule-check.py's headless call fail, and it then passes
+# every outbound message unchecked. `None` is the default config directory.
+LOGIN_WARN_DAYS = 7
+CONFIG_DIRS = {"claude": None, "claude-fh": "~/.claude-fh"}
 
 MAX_LOG_ENTRIES = 2
 MAX_NOTES = 3
@@ -53,12 +60,13 @@ GENERIC_DIRS = {
 }
 
 
-def run(args, cwd=None, timeout=6):
+def run(args, cwd=None, timeout=6, env=None):
     """Return stdout, or None on any failure. Never raises."""
     try:
         out = subprocess.run(
             args,
             cwd=cwd,
+            env=env,
             capture_output=True,
             text=True,
             timeout=timeout,
@@ -253,6 +261,29 @@ def open_prs(cwd):
     return [f"  {line.strip()}" for line in raw.splitlines() if line.strip()]
 
 
+def login_warnings(now=None):
+    now = now or datetime.now(UTC)
+    out = []
+    for name, directory in CONFIG_DIRS.items():
+        env = {k: v for k, v in os.environ.items() if k != "CLAUDE_CONFIG_DIR"}
+        if directory:
+            env["CLAUDE_CONFIG_DIR"] = os.path.expanduser(directory)
+            if not os.path.isdir(env["CLAUDE_CONFIG_DIR"]):
+                continue
+        status = run(["claude", "auth", "status"], env=env)
+        try:
+            expires = datetime.fromisoformat(json.loads(status)["loginExpiresAt"])
+        except (TypeError, ValueError, KeyError, AttributeError):
+            continue
+        if expires - now < timedelta(days=LOGIN_WARN_DAYS):
+            verb = "expired" if expires <= now else "expires"
+            out.append(
+                f"- `{name}` login {verb} {expires.astimezone():%Y-%m-%d %H:%M %Z}."
+                " Ask Nickolas to sign in again with /login."
+            )
+    return out
+
+
 def main():
     try:
         payload = json.load(sys.stdin)
@@ -310,6 +341,12 @@ def main():
         lines.append("")
         lines.append("Your open pull requests here:")
         lines.extend(prs)
+
+    logins = login_warnings()
+    if logins:
+        lines.append("")
+        lines.append("Sign in again soon:")
+        lines.extend(logins)
 
     if len(lines) <= 2:
         return

@@ -3,7 +3,6 @@
 These procedures are referenced by:
 
 - `~/.claude/skills/fix-ci/SKILL.md`
-- `~/.claude/skills/fix-ci-release/SKILL.md`
 - `~/.claude/skills/fix-bot-reviews/SKILL.md`
 
 The skill bodies tell you which procedures to apply at each step. This file is
@@ -304,7 +303,6 @@ always has its fix on GitHub.
 - **Fixed**: Resolve
 - **Dismissed**: Leave open with its reply, so a human reviewer sees the
   reasoning
-- **Tracked** (`fix-ci-release`): Leave open with its Linear link
 
 Only inline review comments have a thread to resolve. Find the thread whose
 first comment is the finding's REST `id`:
@@ -405,8 +403,7 @@ PR carries one table rather than one per round.
 ### Canonical Fixed/Dismissed template
 
 Use this template for skills that fix and dismiss findings inline (`fix-ci`,
-`fix-bot-reviews`). For the Tracked variant (`fix-ci-release`), see that
-skill's Step 7.
+`fix-bot-reviews`).
 
 The `lint-outbound.py` hook rejects tables whose columns are not padded to
 equal width (each column's header, separator, and data cells must share one

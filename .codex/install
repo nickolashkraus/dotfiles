@@ -72,6 +72,19 @@ def config_update(source, target):
     return original if target.is_symlink() or permissions & ~0o600 else None
 
 
+def warn_untrusted(codex):
+    """Trust is per CODEX_HOME and is given in Codex's /hooks review."""
+    state = tomllib.loads((codex / "config.toml").read_text())
+    prefix = f"{codex / 'hooks.json'}:pre_tool_use:"
+    trusted = state.get("hooks", {}).get("state", {})
+    if not any(key.startswith(prefix) for key in trusted):
+        print(
+            f"install: {codex} trusts no PreToolUse hook, so the guards do not "
+            f"run; start Codex with CODEX_HOME={codex} and review /hooks",
+            file=sys.stderr,
+        )
+
+
 def install():
     root = Path(__file__).resolve().parent
     home = Path.home()
@@ -131,6 +144,13 @@ def install():
         if destination == legacy_hooks and old_hook_link:
             destination.unlink()
         destination.symlink_to(source)
+    # Codex once linked its skills into this checkout and wrote its bundled
+    # system skills there.
+    legacy_skills = codex / "skills"
+    if legacy_skills.is_symlink() and os.readlink(legacy_skills) == str(
+        root / "skills"
+    ):
+        legacy_skills.unlink()
     for entry in agent_skills.iterdir():
         # Only prune links this installer created for skills since removed.
         if (
@@ -145,5 +165,8 @@ if __name__ == "__main__":
     argparse.ArgumentParser(description=__doc__).parse_args()
     try:
         install()
+        warn_untrusted(
+            Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser()
+        )
     except (OSError, ValueError) as exc:
         sys.exit(f"Codex configuration: {exc}")

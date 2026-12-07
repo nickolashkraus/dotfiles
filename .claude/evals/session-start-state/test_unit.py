@@ -136,6 +136,31 @@ def run(root: Path) -> int:
         f"exit {r.returncode}: {r.stdout.strip()[:300]} {r.stderr.strip()[:300]}",
     )
 
+    from datetime import UTC, datetime, timedelta
+
+    now = datetime(2026, 12, 7, 17, 0, tzinfo=UTC)
+
+    def status(days):
+        expires = (now + timedelta(days=days)).isoformat().replace("+00:00", "Z")
+        return lambda *args, **kwargs: json.dumps({"loginExpiresAt": expires})
+
+    hook.run = status(3)
+    soon = hook.login_warnings(now)
+    check(
+        "a login that expires within a week is reported",
+        bool(soon) and "`claude` login expires 2026-12-" in soon[0],
+        repr(soon),
+    )
+    hook.run = status(-1)
+    check(
+        "a lapsed login reads as expired",
+        "login expired" in hook.login_warnings(now)[0],
+    )
+    hook.run = status(30)
+    check("a login a month out is not", hook.login_warnings(now) == [])
+    hook.run = lambda *args, **kwargs: None
+    check("no auth status is silent", hook.login_warnings(now) == [])
+
     print(f"\n{len(_failures)} failure(s)")
     return 1 if _failures else 0
 

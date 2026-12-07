@@ -27,11 +27,20 @@
             "timeout": 15
           }
         ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "date '+Current time: %A %Y-%m-%d %H:%M %Z'",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PostCompact": [
       {
-        "matcher": "manual|auto",
         "hooks": [
           {
             "type": "command",
@@ -115,6 +124,18 @@
         ]
       }
     ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/lint-outbound.py --after-bash",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "Notification": [
       {
         "hooks": [
@@ -127,6 +148,17 @@
       }
     ],
     "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/tmux-status.sh idle",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
       {
         "hooks": [
           {

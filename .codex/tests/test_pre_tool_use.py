@@ -4,6 +4,7 @@ import base64
 import json
 import os
 import re
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -43,6 +44,19 @@ class PreToolUse(unittest.TestCase):
         self.check(
             "apply_patch", {"command": f"*** Begin Patch\n{body}\n*** End Patch"}, error
         )
+
+    def test_a_linter_crash_allows_the_call_but_a_block_still_stops_it(self):
+        hook = runpy.run_path(str(CODEX / "hooks/pre-tool-use.py"))
+
+        def crash(*args):
+            raise RuntimeError("lint-outbound bug")
+
+        def block(*args):
+            raise hook["Block"]("guard")
+
+        self.assertEqual(hook["fail_open"](crash)("Write", {}), [])
+        with self.assertRaises(hook["Block"]):
+            hook["fail_open"](block)("Write", {})
 
     def test_pairing_checks_both_ends_of_moves_and_each_file(self):
         (self.cwd / ".git/claude-pairing").touch()

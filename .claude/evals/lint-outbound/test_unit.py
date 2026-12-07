@@ -2949,6 +2949,84 @@ def test_mcp_identifier_fields_skipped() -> None:
         )
 
 
+def test_file_mode_and_after_bash() -> None:
+    section("--file and --after-bash report only the lines written")
+    import subprocess as _sub
+
+    def run(args: list[str], payload: dict | None = None) -> _sub.CompletedProcess:
+        return _sub.run(
+            [sys.executable, str(HOOK_PATH), *args],
+            input=json.dumps(payload) if payload is not None else "",
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "notes.md"
+        old = "Someone else\u2019s line.\n"
+        path.write_text(old + "My new line with a \u201cquote\u201d.\n")
+        found = lo.lint_markdown_file(path, old)
+        check(
+            "only the changed line is reported",
+            len(found) == 1 and "line 2" in found[0],
+            str(found),
+        )
+        check(
+            "an unchanged file reports nothing",
+            lo.lint_markdown_file(path, path.read_text()) == [],
+        )
+        check(
+            "with no earlier version every line is checked",
+            len(lo.lint_markdown_file(path, None)) == 2,
+        )
+        result = run(["--file", str(path)])
+        check("--file exits 1 on a violation", result.returncode == 1, result.stderr)
+        check("--file with no path is a usage error", run(["--file"]).returncode == 2)
+
+        path.write_text(old)
+        payload = {
+            "tool_name": "Bash",
+            "tool_input": {"command": "python3 write.py notes.md"},
+            "cwd": d,
+            "tool_use_id": "toolu_lint_outbound_test",
+        }
+        check("the PreToolUse pass allows the call", run([], payload).returncode == 0)
+        path.write_text(old + "A \u201cquoted\u201d line.\n")
+        result = run(["--after-bash"], payload)
+        check(
+            "--after-bash shows the new line's violation",
+            result.returncode == 2
+            and "line 2" in result.stderr
+            and "line 1" not in result.stderr,
+            result.stderr,
+        )
+        check(
+            "--after-bash removes its snapshot",
+            run(["--after-bash"], payload).returncode == 0,
+        )
+        check(
+            "paths are read from the command",
+            lo.markdown_paths("sed -i '' s/a/b/ 'x.md' >> ~/y.markdown", d)
+            == [Path(d) / "x.md", Path.home() / "y.markdown"],
+        )
+
+    lo.SCRATCHPAD_ROOT.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=lo.SCRATCHPAD_ROOT) as d:
+        payload = {
+            "tool_name": "Bash",
+            "tool_input": {"command": "cp a/notes.md notes.md"},
+            "cwd": d,
+            "tool_use_id": "toolu_lint_outbound_scratch",
+        }
+        run([], payload)
+        (Path(d) / "notes.md").write_text("A \u201cquoted\u201d line.\n")
+        check(
+            "--after-bash skips a scratchpad copy",
+            run(["--after-bash"], payload).returncode == 0,
+        )
+
+
 TESTS = [
     test_table_padding_source_width,
     test_commit_subject_exemptions,
@@ -2991,6 +3069,7 @@ TESTS = [
     test_outbound_mcp_surfaces,
     test_email_quoted_history,
     test_mcp_identifier_fields_skipped,
+    test_file_mode_and_after_bash,
 ]
 
 

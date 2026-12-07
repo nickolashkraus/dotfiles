@@ -78,6 +78,43 @@ def check_patch(patch, lint):
     check_file()
 
 
+def fail_open(function):
+    """Allow the call when the shared linter crashes, as Claude's hook does.
+
+    The shell guards and the pairing checks still fail closed.
+    """
+
+    def call(*args, **kwargs):
+        try:
+            return function(*args, **kwargs)
+        except Block:
+            raise
+        except Exception as exc:  # noqa: BLE001
+            print(
+                f"pre-tool-use: lint-outbound failed, text not checked: {exc!r}",
+                file=sys.stderr,
+            )
+            return []
+
+    return call
+
+
+def unchecked(*args, **kwargs):
+    return []
+
+
+def load_linter():
+    try:
+        linter = runpy.run_path(str(HOOKS / "lint-outbound.py"))
+    except Exception as exc:  # noqa: BLE001
+        print(f"pre-tool-use: lint-outbound failed to load: {exc!r}", file=sys.stderr)
+        linter = {}
+    return (
+        fail_open(linter.get("collect_violations", unchecked)),
+        fail_open(linter.get("lint_text", unchecked)),
+    )
+
+
 def mail_prose(part):
     # An attachment may itself be text or a message/rfc822 with nested parts.
     if part.get("content_disposition") == "attachment" or part.get("filename"):
@@ -104,8 +141,7 @@ def main():
             os.chdir(args["workdir"])
             event["cwd"] = str(Path.cwd())
         check_shell(event)
-    linter = runpy.run_path(str(HOOKS / "lint-outbound.py"))
-    lint = linter["collect_violations"]
+    lint, lint_text = load_linter()
     if name == "apply_patch":
         check_patch(args["command"], lint)
         return
@@ -122,9 +158,7 @@ def main():
         if name.endswith(("_create_pull_request", "_update_pull_request")) and args.get(
             "body"
         ):
-            violations.extend(
-                linter["lint_text"](args["body"], "body", is_pr_body=True)
-            )
+            violations.extend(lint_text(args["body"], "body", is_pr_body=True))
             args = {key: value for key, value in args.items() if key != "body"}
         fields = ("title", "body", "review", "commit_message", "commit_title")
         prose = {key: args[key] for key in fields if key in args}

@@ -40,10 +40,11 @@ Reliability posture:
   wrap width) are mechanically discarded; lint-outbound.py enforces those
   deterministically on the source text.
 
-Subprocess invocation uses `claude --print --allowed-tools ""` so the
-subprocess cannot make tool calls, which means PreToolUse hooks never fire
-inside it: no recursion risk. The rules + payload travel inline as the prompt;
-the model returns a schema-validated JSON verdict.
+Subprocess invocation uses `claude --print --tools ""`, which removes every
+tool (`--allowed-tools` only pre-approves them), so the subprocess cannot make
+tool calls and PreToolUse hooks never fire inside it: no recursion risk. The
+rules + payload travel inline as the prompt; the model returns
+a schema-validated JSON verdict.
 """
 
 from __future__ import annotations
@@ -728,7 +729,7 @@ def run_check(rules: str, surface: str, payload: str) -> tuple[str, list[dict]]:
                 "--no-session-persistence",
                 "--model",
                 "opus",
-                "--allowed-tools",
+                "--tools",
                 "",
                 "--output-format",
                 "json",

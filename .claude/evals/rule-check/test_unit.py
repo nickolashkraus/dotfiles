@@ -1607,7 +1607,9 @@ def test_run_check_invocation() -> None:
     check("print mode", "--print" in args, f"args={args!r}")
     check(
         "no tools, so the subprocess fires no hooks",
-        "--allowed-tools" in args and args[args.index("--allowed-tools") + 1] == "",
+        "--tools" in args
+        and args[args.index("--tools") + 1] == ""
+        and "--allowed-tools" not in args,
         f"args={args!r}",
     )
     check(

@@ -153,6 +153,20 @@ A pull request should contain a single commit unless each commit represents
 a logical grouping of changes. If you commit often during development, squash
 before merging.
 
+### Committing Without Asking
+
+My `Claude-*` and `Codex-*` sessions commit and push their own work in the
+repos under `~/nickolashkraus` without asking, so dirty files stop piling up.
+I decided this on 2026-12-07, after the 12-02 cleanup.
+
+- **Own work only**: Commit only the files the session changed, never another
+  session's work or my uncommitted edits. Read `git status` and the diff
+  first.
+- **Still needs my yes**: Merging a PR, a Prod action, and any commit or push
+  in a Function Health repo.
+- **Other sessions**: Workstream and review sessions (007-1, ac1 and the
+  like) commit or push only when I say so, in that session.
+
 ### Pushing
 
 Always run CI (tests, linting) locally before pushing. Do not push code that
