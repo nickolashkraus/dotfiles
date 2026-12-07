@@ -47,7 +47,10 @@ Claude orchestrators are named `Claude-*` (`Claude-W` on my work laptop,
   session on hold to stay on hold, and say "don't commit or push" when that is
   the boundary.
 - **Ask for the reply's shape**: Results first, a few lines, sent to C. The
-  agent writes no summary for me in its own pane.
+  agent writes no summary for me in its own pane, except a status summary of
+  work I am about to pick up there: that one goes in its pane too, where
+  I will do the work (2026-12-07: "put the summaries in the sessions they
+  belong to").
 
 ## Authority
 
