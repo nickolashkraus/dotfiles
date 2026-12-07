@@ -275,7 +275,7 @@ def log_once(event, boundary):
 
 
 def detach(event, snapshot):
-    """Start the worker in its own session, disconnected from the hook's pipes."""
+    """Start a worker in a new session with its own streams."""
     STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.TemporaryFile(dir=STATE) as request:
         request.write(json.dumps([event, snapshot]).encode())

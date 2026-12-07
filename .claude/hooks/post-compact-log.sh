@@ -24,9 +24,9 @@ log_dir="${CLAUDE_COMPACT_LOG_DIR:-${HOME}/nickolashkraus/agent-os/master/notes/
 
 input=$(cat)
 
-session_id=$(echo "${input}" | jq -r '.session_id // empty')
-cwd=$(echo "${input}" | jq -r '.cwd // empty')
-compact_summary=$(echo "${input}" | jq -r '.compact_summary // empty')
+session_id=$(printf '%s\n' "${input}" | jq -r '.session_id // empty')
+cwd=$(printf '%s\n' "${input}" | jq -r '.cwd // empty')
+compact_summary=$(printf '%s\n' "${input}" | jq -r '.compact_summary // empty')
 
 [ -n "${compact_summary}" ] || exit 0
 
@@ -37,8 +37,9 @@ compact_summary=$(echo "${input}" | jq -r '.compact_summary // empty')
 
 # The single-quoted text is a Python program, not shell.
 # shellcheck disable=SC2016
-summary=$(printf '%s\n' "${compact_summary}" | python3 -c '
-import re, sys, textwrap
+printf '%s\n' "${compact_summary}" | python3 -c '
+import datetime, fcntl, re, sys, textwrap
+from pathlib import Path
 
 text = sys.stdin.read()
 
@@ -262,20 +263,25 @@ if not parts:
     if body or (not sections and text):
         parts.append(format_section("Summary", body or text))
 if parts:
-    print("\n\n".join(parts))
-')
+    summary = "\n\n".join(parts)
+else:
+    sys.exit(0)
 
-[ -n "${summary}" ] || exit 0
+log_dir, cwd, session_id = sys.argv[1:]
+directory = Path(cwd).resolve()
+name = directory.name
+# Qualify linked worktrees so a new entry under "master" can be restored
+# without guessing the repository from words in the summary.
+if (directory / ".git").is_file() and (directory.parent / "HEAD").is_file():
+    name = f"{directory.parent.name}/{name}"
 
-d=$(date +%Y-%m-%d)
-y=$(date +%Y)
-m=$(date +%m)
-t=$(date +%H:%M)
-short_id=${session_id:0:8}
-dir_name=$(basename "${cwd}")
-
-dest_dir="${log_dir}/${y}/${m}"
-mkdir -p "${dest_dir}"
-f="${dest_dir}/${d}.md"
-[ -f "${f}" ] || printf '# %s\n' "${d}" >"${f}"
-printf '\n## %s | %s | %s\n\n%s\n' "${t}" "${dir_name}" "${short_id}" "${summary}" >>"${f}"
+now = datetime.datetime.now()
+path = Path(log_dir) / now.strftime("%Y/%m/%Y-%m-%d.md")
+path.parent.mkdir(parents=True, exist_ok=True)
+with path.open("a+", encoding="utf-8") as log:
+    fcntl.flock(log, fcntl.LOCK_EX)
+    log.seek(0, 2)
+    if log.tell() == 0:
+        log.write(f"# {now:%Y-%m-%d}\n")
+    log.write(f"\n## {now:%H:%M} | {name} | {session_id}\n\n{summary}\n")
+' "${log_dir}" "${cwd}" "${session_id}"

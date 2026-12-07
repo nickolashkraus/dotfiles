@@ -42,8 +42,8 @@ MAX_PRS = 6
 BLOCK_LINES = 3
 
 # Directory names the compact log records for more than one repo. The log
-# keys an entry on `basename(cwd)` alone, so these say nothing about which
-# repo the entry came from and need the body checked before they count.
+# used to record only the directory name. Ambiguous entries need the body
+# checked before they count. New linked-worktree entries name the repo too.
 GENERIC_DIRS = {
     "main",
     "master",
@@ -94,10 +94,8 @@ def repo_name(cwd):
 def candidate_dirs(cwd, repo):
     """Directory names whose log entries belong to this repo.
 
-    The compact log keys each entry on `basename(cwd)`, which in
-    a bare-plus-worktrees layout is the worktree name rather than the repo.
-    Every sibling worktree counts, so a session opened in one worktree still
-    sees what the last session did in another.
+    Match current repo/worktree headings and legacy bare directory names.
+    Include sibling worktrees so a session can see what another one did.
     """
     names = {os.path.basename(os.path.abspath(cwd)), repo}
     root = os.path.dirname(os.path.abspath(cwd))
@@ -108,7 +106,7 @@ def candidate_dirs(cwd, repo):
             )
         except OSError:
             pass
-    return {n for n in names if n}
+    return {n for n in names if n} | {f"{repo}/{n}" for n in names if n}
 
 
 def recent_log_files(limit=8):
@@ -138,17 +136,17 @@ def log_entries(names, repo):
         except OSError:
             continue
         # Split on the `## HH:MM | dir | id` headings the log writes.
-        parts = re.split(r"(?m)^## (\d{2}:\d{2}) \| (.+?) \| (\w+)\s*$", text)
+        parts = re.split(r"(?m)^## (\d{2}:\d{2}) \| (.+?) \| ([\w-]+)\s*$", text)
         # parts: [preamble, time, dir, id, body, time, dir, id, body, ...]
         chunks = []
         for i in range(1, len(parts) - 3, 4):
-            chunks.append((parts[i], parts[i + 1].strip(), parts[i + 3]))
-        for time, directory, body in reversed(chunks):
+            chunks.append((parts[i], parts[i + 1].strip(), parts[i + 2], parts[i + 3]))
+        for time, directory, session, body in reversed(chunks):
             if directory not in names:
                 continue
             if directory in GENERIC_DIRS and repo.lower() not in body.lower():
                 continue
-            key = (day, time, directory)
+            key = (day, time, directory, session)
             if key in seen:
                 continue
             blocks = summarize(body)
@@ -172,8 +170,11 @@ def summarize(body):
             blocks[label] = [m.group(2)] if m.group(2) else []
         elif label and line.strip():
             blocks[label].append(line.strip())
+    if not blocks and body.strip():
+        # Older writers stored free-form summaries without a Work label.
+        blocks["Work"] = [" ".join(body.split())]
     out = []
-    for label in ("Intent", "Pending", "Work"):
+    for label in ("Intent", "Pending", "Work", "Summary"):
         if blocks.get(label):
             kept = [x for x in blocks[label] if x][:BLOCK_LINES]
             out.append(f"  {label}: " + " ".join(kept)[:400])
