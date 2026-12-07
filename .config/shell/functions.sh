@@ -178,24 +178,29 @@ gws_use() {
 # login`). When "function", it injects a token from the saved Function Health
 # ADC file. Auth each profile once with `gcp_auth <config> --gws` to save the
 # ADC credentials.
-gws() {
-  if [[ "$GWS_PROFILE" == "personal" ]]; then
+gws() (
+  if [[ "${GWS_PROFILE:-}" == "personal" ]]; then
+    unset GOOGLE_WORKSPACE_CLI_TOKEN GOOGLE_WORKSPACE_PROJECT_ID
+    unset GOOGLE_WORKSPACE_CLI_CREDENTIALS_FILE GOOGLE_WORKSPACE_CLI_CONFIG_DIR
+    unset GOOGLE_APPLICATION_CREDENTIALS
     command gws "$@"
-  else
-    local adc=~/.config/gcloud/adc-function-dev.json
-    if [[ ! -f "$adc" ]]; then
-      echo "No saved ADC for function-dev. Run: gcp_auth function-dev --gws"
-      return 1
-    fi
-    local project
-    # jq, not python3: the safe-chain python3 shim can print a warning to stdout.
-    project=$(jq -r '.quota_project_id // ""' "$adc" 2>/dev/null)
-    GOOGLE_WORKSPACE_CLI_TOKEN=$(
-      GOOGLE_APPLICATION_CREDENTIALS="$adc" \
-        gcloud auth application-default print-access-token 2>/dev/null
-    ) GOOGLE_WORKSPACE_PROJECT_ID="$project" command gws "$@"
+    return
   fi
-}
+  local adc=~/.config/gcloud/adc-function-dev.json
+  if [[ ! -f "$adc" ]]; then
+    echo "No saved ADC for function-dev. Run: gcp_auth function-dev --gws" >&2
+    return 1
+  fi
+  local project token
+  # The safe-chain python3 shim can write warnings to stdout.
+  project=$(jq -r '.quota_project_id // ""' "$adc") || return 1
+  if ! token=$(GOOGLE_APPLICATION_CREDENTIALS="$adc" gcloud auth application-default print-access-token) ||
+    [[ -z "$token" || "$token" == *[[:space:]]* ]]; then
+    echo "gws: failed to obtain a Function Health access token" >&2
+    return 1
+  fi
+  GOOGLE_WORKSPACE_CLI_TOKEN="$token" GOOGLE_WORKSPACE_PROJECT_ID="$project" command gws "$@"
+)
 
 # Launch Claude Code on the Function Health Enterprise account. The account
 # lives in its own config directory (`~/.claude-fh`) so its login, sessions,
