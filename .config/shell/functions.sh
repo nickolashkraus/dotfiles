@@ -188,7 +188,8 @@ gws() {
       return 1
     fi
     local project
-    project=$(python3 -c "import json; print(json.load(open('$adc')).get('quota_project_id',''))" 2>/dev/null)
+    # jq, not python3: the safe-chain python3 shim can print a warning to stdout.
+    project=$(jq -r '.quota_project_id // ""' "$adc" 2>/dev/null)
     GOOGLE_WORKSPACE_CLI_TOKEN=$(
       GOOGLE_APPLICATION_CREDENTIALS="$adc" \
         gcloud auth application-default print-access-token 2>/dev/null
