@@ -374,6 +374,7 @@ run launchctl bootstrap "gui/$(id -u)" \
 
 launchctl bootout "gui/$(id -u)/io.nickolaskraus.inbound-watchdog" 2>/dev/null || true
 rm -f "${HOME}/Library/LaunchAgents/io.nickolaskraus.inbound-watchdog.plist" || true
+rm -f "${HOME}/Library/LaunchAgents/io.nickolaskraus.inbox-watchdog.plist" || true
 run ln -s "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.inbox-watchdog.plist" \
   "${HOME}/Library/LaunchAgents/io.nickolaskraus.inbox-watchdog.plist"
 launchctl bootout "gui/$(id -u)/io.nickolaskraus.inbox-watchdog" 2>/dev/null || true
