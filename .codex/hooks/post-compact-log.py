@@ -3,8 +3,8 @@
 
 Codex keeps its compaction summary encrypted, so a detached worker summarizes
 the conversation since the previous compaction with Opus and passes it to
-Claude's writer, `.claude/hooks/post-compact-log.sh`. The hook returns at
-once; worker failures go to `$CODEX_HOME/compact-log/errors.log`. Subagent and
+Claude's writer, `.claude/hooks/post-compact-log.sh`. The hook returns at once;
+worker failures go to `$CODEX_HOME/compact-log/errors.log`. Subagent and
 `codex exec` compactions are skipped. `--dry-run` prints the entry instead of
 appending it.
 """
@@ -63,8 +63,8 @@ def skipped(event):
 def checkpoint(event, limit):
     """Pin the previous and current byte offsets at hook delivery.
 
-    Use the hook turn ID, even if a replay contains later checkpoints. If
-    the file is ahead of the hook's snapshot, read new bytes only when the
+    Use the hook turn ID, even if a replay contains later checkpoints. If the
+    file is ahead of the hook's snapshot, read new bytes only when the
     requested turn was missing from that snapshot (rollout flush lag).
     """
     path = Path(event["transcript_path"])

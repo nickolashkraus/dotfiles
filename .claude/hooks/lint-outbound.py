@@ -1659,8 +1659,8 @@ def added_lines(before: str | None, after: str) -> set[int] | None:
 
 def lint_markdown_file(path: Path, before: str | None) -> list[str]:
     """Lint a Markdown file on disk as if it had been written with Write, and
-    report only the lines that differ from `before`, so other sessions'
-    entries in a shared file are not flagged."""
+    report only the lines that differ from `before`, so other sessions' entries
+    in a shared file are not flagged."""
     try:
         after = path.read_text()
     except (OSError, UnicodeDecodeError) as exc:
@@ -1697,8 +1697,8 @@ def committed_text(path: Path) -> str | None:
 
 
 def lint_files(names: list[str]) -> int:
-    """`--file PATH...`: lint Markdown that a script, `sed` or Python wrote.
-    In a Git checkout only the lines changed since HEAD are reported."""
+    """`--file PATH...`: lint Markdown that a script, `sed` or Python wrote. In
+    a Git checkout only the lines changed since HEAD are reported."""
     if not names:
         sys.stderr.write("lint-outbound: --file needs at least one path\n")
         return 2
@@ -1735,8 +1735,8 @@ def snapshot_file(tool_use_id: str) -> Path:
 
 
 def save_snapshot(payload: dict) -> None:
-    """Before a Bash call, keep the Markdown files it names, so the
-    PostToolUse pass (`--after-bash`) can lint only the lines it wrote."""
+    """Before a Bash call, keep the Markdown files it names, so the PostToolUse
+    pass (`--after-bash`) can lint only the lines it wrote."""
     command = (payload.get("tool_input") or {}).get("command")
     tool_use_id = payload.get("tool_use_id")
     if not isinstance(command, str) or not isinstance(tool_use_id, str):
