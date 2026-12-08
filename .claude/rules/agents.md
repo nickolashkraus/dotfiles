@@ -27,7 +27,10 @@ Claude orchestrators are named `Claude-*` (`Claude-W` on my work laptop,
   a foreground `sleep`. Count the end-of-turn lines (`Worked for`) before
   sending and stop when the count rises: the previous turn's line is still in
   the scrollback, and on 2026-12-02 a loop that stopped at the first match
-  returned before G had answered. Codex reaches a Claude session the same way.
+  returned before G had answered. Match the marker at line start
+  (`^▸ Worked for`) and also require that `esc to interrupt` is gone from the
+  visible pane: on 2026-12-08 a diff Codex showed quoted the words and ended
+  the wait mid-turn. Codex reaches a Claude session the same way.
 - **Check the pane before typing**: Keystrokes go to whatever has focus. Send
   only to an idle prompt, never to a pane in Vim, mid-turn or holding a draft;
   a `send-keys` into a Vim buffer in insert mode once mangled an unsaved PR
