@@ -292,6 +292,28 @@ still gate the merge.
   GitHub does not auto-close Linear issues from these keywords. The line is
   redundant noise.
 
+### Reviewing
+
+Run an adversarial pass on review findings before posting them anywhere others
+read them: a PR review or comment, a Linear comment, a Slack thread. A plain
+approval with no findings needs none.
+
+- **Fresh agent, primary sources**: Give the findings to a new `opus` agent
+  told to refute each one against the code at the reviewed commit and the
+  primary sources (vendor docs, schemas, the spec's own text), not against my
+  notes or a subagent's summary.
+- **A verdict per finding**: Holds, overstated, wrong or unverifiable, with
+  the decisive evidence. Drop what is wrong, tighten what is overstated, and
+  add what the pass found that the review missed. Then post.
+- **Summaries are unverified**: A claim resting on a subagent's digest or on
+  recall counts as unchecked until something has read the source.
+
+On 2026-12-08 a Request Changes review on fh-partner-services#564 went out with
+half its spec claims taken from a subagent's digest. The pass run afterwards
+found every claim held, but three comments overstated the spec, one remedy was
+wrong, and the review had missed six issues, among them request models that
+refuse valid UCP fields.
+
 ### Descriptions
 
 Scale the description with the complexity of the change.
