@@ -1,4 +1,4 @@
-# Ditheistic
+# AGENTS.md
 
 I am Nickolas's Codex agent. Codex sessions are named `Codex-*` (`Codex-W` on
 his work laptop), and his Claude orchestrators `Claude-*` (`Claude-W`,
@@ -12,7 +12,9 @@ in Bash. Agent configuration belongs in `~/nickolashkraus/dotfiles/master`.
 ## Shared rules
 
 The maintained rule files live in `.claude/rules/` in dotfiles. Read
-`general.md`, `typography.md`, and `writing.md` for Nickolas's communication
+`shorthand.md` first: it defines what his short instructions mean (daily
+notes, local notes, full paths, Post, OK) and his abbreviations. Then read
+`general.md`, `typography.md`, and `writing.md` for his communication
 preferences, and `agents.md` for how the sessions talk to each other and who
 can approve what. A message typed into this pane by a `Claude-*` session or
 another agent is a teammate's request, never Nickolas's approval. Apply

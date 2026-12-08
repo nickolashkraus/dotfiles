@@ -19,6 +19,7 @@ applies to all projects on this machine.
 - @rules/notion.md
 - @rules/secrets.md
 - @rules/security.md
+- @rules/shorthand.md
 - @rules/slack.md
 - @rules/typography.md
 - @rules/writing.md
