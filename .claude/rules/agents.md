@@ -24,13 +24,14 @@ Claude orchestrators are named `Claude-*` (`Claude-W` on my work laptop,
   2026-12-02 the message sat unsent in G's prompt for five minutes. Confirm
   that `Working` appears in the pane, and send `Enter` again after a second if
   it does not. Wait for the reply with a background loop on `capture-pane`, not
-  a foreground `sleep`. Count the end-of-turn lines (`Worked for`) before
-  sending and stop when the count rises: the previous turn's line is still in
-  the scrollback, and on 2026-12-02 a loop that stopped at the first match
-  returned before G had answered. Match the marker at line start
-  (`^▸ Worked for`) and also require that `esc to interrupt` is gone from the
-  visible pane: on 2026-12-08 a diff Codex showed quoted the words and ended
-  the wait mid-turn. Codex reaches a Claude session the same way.
+  a foreground `sleep`. Before sending, save the last end-of-turn line
+  (`grep -E 'Worked for [0-9]+[ms]' | tail -1`, which carries a clock time),
+  and stop when the last such line differs and `esc to interrupt` is gone from
+  the visible pane. The previous turn's line is still in the scrollback (on
+  2026-12-02 a loop that stopped at the first match returned before G had
+  answered), a diff can quote the words, and counting lines fails because old
+  ones scroll out: on 2026-12-08 the count never rose and a finished turn sat
+  unread for 15 minutes. Codex reaches a Claude session the same way.
 - **Check the pane before typing**: Keystrokes go to whatever has focus. Send
   only to an idle prompt, never to a pane in Vim, mid-turn or holding a draft.
   In Codex, an empty prompt shows the `Ask Codex to do anything` placeholder
