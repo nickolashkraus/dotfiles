@@ -182,5 +182,5 @@ if __name__ == "__main__":
         TypeError,
         subprocess.SubprocessError,
     ) as exc:
-        print(f"Ditheistic pre-tool check: {exc}", file=sys.stderr)
+        print(f"Pre-tool check: {exc}", file=sys.stderr)
         sys.exit(2)
