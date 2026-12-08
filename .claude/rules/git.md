@@ -255,6 +255,25 @@ merge; every other check must pass. I gave it that standing approval on
 `gh pr close`, a merge with a failing check and a PR the sweep did not open
 still need my yes.
 
+**Merging once green**: Once I have said to merge a specific PR, or to merge
+it when it is mergeable, the session starts a background monitor instead of
+waiting for me to come back. The monitor merges the PR, or adds it to the
+merge queue, as soon as it is approved, every check passes and no bot review
+comment is open (the check below). I asked for this on 2026-12-08: "All
+sessions like this should have a monitor that merges once the PR is green."
+
+- **Per PR only**: A yes for one PR covers no other, and the monitor never
+  merges a PR I have not said to merge. A failing check or a new bot finding
+  stops it and comes back to me.
+- **Merge queues**: `fh-partner-services` turns GitHub auto-merge off and
+  requires a merge queue, so `gh pr merge` fails there
+  (`enablePullRequestAutoMerge` is not allowed). The monitor calls the GraphQL
+  `enqueuePullRequest` mutation itself.
+- **Hook**: `hooks/confirm-risky.py` blocks `gh pr merge` without `--auto`
+  anywhere in a Bash command, even inside an `echo`. A monitor that runs it
+  starts with `# user-approved:` quoting my yes for that PR (see
+  @rules/security.md).
+
 Before merging any PR, including an intra-stack one that does not need human
 review, check for open bot reviews and bot review comments. Run:
 

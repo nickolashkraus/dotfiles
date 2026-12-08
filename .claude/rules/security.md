@@ -40,6 +40,10 @@ not catch the script right away, so they are not enough on their own.
     `*-pr-plan-prod` check waiting at `ACTION_REQUIRED` is a manual gate, not
     a failed check, and does not block the merge; every other check must pass.
     I approved that on 2026-11-23. No other command and no other skill.
+  - **Exception**: A merge monitor (the Merging section of @rules/git.md)
+    writes the prefix on the merge of a PR I said to merge in that session,
+    once it is approved, every check passes and no bot review comment is
+    open. I approved that on 2026-12-08. It covers only that PR's merge.
 - **Trust lists stay short**: Add to the lists in `hooks/confirm-risky.py` only
   when I ask for that owner, tap or directory, and never to run an assignment.
 
