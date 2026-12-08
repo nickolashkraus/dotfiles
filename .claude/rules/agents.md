@@ -32,7 +32,10 @@ Claude orchestrators are named `Claude-*` (`Claude-W` on my work laptop,
   visible pane: on 2026-12-08 a diff Codex showed quoted the words and ended
   the wait mid-turn. Codex reaches a Claude session the same way.
 - **Check the pane before typing**: Keystrokes go to whatever has focus. Send
-  only to an idle prompt, never to a pane in Vim, mid-turn or holding a draft;
+  only to an idle prompt, never to a pane in Vim, mid-turn or holding a draft.
+  In Codex, an empty prompt shows the `Ask Codex to do anything` placeholder
+  on the `›` line; `esc to interrupt` shows only a running turn, so check both
+  (2026-12-08: a brief was appended to Nickolas's unsent draft);
   a `send-keys` into a Vim buffer in insert mode once mangled an unsaved PR
   body.
 - **Read the state before reporting it**: `shell` in `ListAgents` means

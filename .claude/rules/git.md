@@ -155,17 +155,18 @@ before merging.
 
 ### Committing Without Asking
 
-My `Claude-*` and `Codex-*` sessions commit and push their own work in the
-repos under `~/nickolashkraus` without asking, so dirty files stop piling up.
-I decided this on 2026-12-07, after the 12-02 cleanup.
+Every session I run commits and pushes its own work in the repos under
+`~/nickolashkraus` without asking, so dirty files stop piling up. That covers
+`Claude-*` and `Codex-*`, and workstream and review sessions (007-1, ac1,
+`issues` and the like). I decided this for `Claude-*` and `Codex-*` on
+2026-12-07, after the 12-02 cleanup, and extended it to every session on
+2026-12-08.
 
 - **Own work only**: Commit only the files the session changed, never another
   session's work or my uncommitted edits. Read `git status` and the diff
   first.
 - **Still needs my yes**: Merging a PR, a Prod action, and any commit or push
   in a Function Health repo.
-- **Other sessions**: Workstream and review sessions (007-1, ac1 and the
-  like) commit or push only when I say so, in that session.
 
 ### Pushing
 
