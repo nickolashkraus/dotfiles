@@ -5,6 +5,9 @@ Both read files their own tools write. The Claude Code status line command
 Codex logs a `rate_limits` object in every `token_count` event of its session
 files. A window whose reset time has passed is dropped, since its last reading
 no longer applies.
+
+Each segment is labeled with a Nerd Fonts codicon, so the terminal font has to
+be a Nerd Font (MesloLGS Nerd Font Mono).
 """
 
 import glob
@@ -18,6 +21,10 @@ CRITICAL_PERCENT = 90
 CODEX_REFRESH_SECONDS = 15
 CODEX_LOOKBACK_DAYS = 8
 CODEX_TAIL_BYTES = 256 * 1024
+# Nerd Fonts codicons `cod-claude` and `cod-openai`. Codex has no icon of its
+# own, so it uses the OpenAI logo.
+CLAUDE_ICON = "\uec82"
+OPENAI_ICON = "\uec81"
 
 _codex = {"checked": 0.0, "windows": []}
 
@@ -56,7 +63,7 @@ def _part(contents, group):
     }
 
 
-def claude(pl, config_dir="~/.claude", name="Claude"):
+def claude(pl, config_dir="~/.claude", name=CLAUDE_ICON):
     """Return the fuller of one Claude Code account's usage windows."""
     path = os.path.join(os.path.expanduser(config_dir), "rate-limits.json")
     try:
@@ -135,7 +142,7 @@ def _codex_windows(root):
     return []
 
 
-def codex(pl, sessions_dir="~/.codex/sessions", name="Codex"):
+def codex(pl, sessions_dir="~/.codex/sessions", name=OPENAI_ICON):
     """Return the fullest Codex usage window from the newest session log."""
     now = time.time()
     if now - _codex["checked"] >= CODEX_REFRESH_SECONDS:

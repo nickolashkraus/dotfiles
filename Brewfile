@@ -98,6 +98,7 @@ brew "zoxide"
 # Docker Desktop self-updates instead.
 cask "alfred"
 cask "firefox"
+cask "font-meslo-lg-nerd-font"
 cask "gcloud-cli"
 cask "gimp"
 cask "iterm2"
