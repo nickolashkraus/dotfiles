@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [ -n \"${TMUX_PANE:-}\" ]; then \"${CODEX_HOME:-$HOME/.codex}/hooks/tmux-status.sh\" working; fi",
+            "command": "\"${CODEX_HOME:-$HOME/.codex}/hooks/tmux-status.sh\" working",
             "timeout": 5
           }
         ]
@@ -38,7 +38,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [ -n \"${TMUX_PANE:-}\" ]; then \"${CODEX_HOME:-$HOME/.codex}/hooks/tmux-status.sh\" working; fi",
+            "command": "\"${CODEX_HOME:-$HOME/.codex}/hooks/tmux-status.sh\" working",
             "timeout": 5
           }
         ]
@@ -49,7 +49,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [ -n \"${TMUX_PANE:-}\" ]; then \"${CODEX_HOME:-$HOME/.codex}/hooks/tmux-status.sh\" input; fi",
+            "command": "\"${CODEX_HOME:-$HOME/.codex}/hooks/tmux-status.sh\" input",
             "timeout": 5
           }
         ]
@@ -60,7 +60,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [ -n \"${TMUX_PANE:-}\" ]; then \"${CODEX_HOME:-$HOME/.codex}/hooks/tmux-status.sh\" idle; fi",
+            "command": "\"${CODEX_HOME:-$HOME/.codex}/hooks/tmux-status.sh\" idle",
             "timeout": 5
           }
         ]
@@ -71,7 +71,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [ -n \"${TMUX_PANE:-}\" ]; then \"${CODEX_HOME:-$HOME/.codex}/hooks/tmux-status.sh\" idle; fi",
+            "command": "\"${CODEX_HOME:-$HOME/.codex}/hooks/tmux-status.sh\" idle",
             "timeout": 3
           }
         ]
@@ -82,7 +82,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [ -n \"${TMUX_PANE:-}\" ]; then \"${CODEX_HOME:-$HOME/.codex}/hooks/tmux-status.sh\" clear; fi",
+            "command": "\"${CODEX_HOME:-$HOME/.codex}/hooks/tmux-status.sh\" clear",
             "timeout": 3
           }
         ]
