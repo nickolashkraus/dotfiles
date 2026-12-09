@@ -45,7 +45,9 @@ brief:
 - **Repo conventions**: Read the repo's `AGENTS.md` before editing, and check
   the whole diff against its Code Style and Tests rules before handing off.
   An owner's review caught ppp-service violations (`@staticmethod`, tuple
-  returns, delegate helpers, `getattr`) that I and Pulse had missed.
+  returns, delegate helpers, `getattr`) that I and Pulse had missed. Apply
+  a rule to the lines the change adds, not to existing code it touches: the
+  same pass cut existing docstrings that `AGENTS.md` says to leave alone.
 - **Test a rule against the data**: When code picks one candidate among
   several, such as a tie-break or a default, check what each candidate holds
   in Prod before relying on it. A count of ties is not enough.
