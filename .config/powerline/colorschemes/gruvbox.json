@@ -22,6 +22,7 @@
     "ai_usage_critical":          { "fg": "gruvbox:bright_red",    "bg": "gruvbox:dark1",         "attrs": ["bold"]},
     "ai_usage:divider":           { "fg": "gruvbox:dark3",         "bg": "gruvbox:dark1",         "attrs": []},
     "battery_status":             { "fg": "gruvbox:light4",        "bg": "gruvbox:dark1",         "attrs": []},
+    "battery_status_ac":          { "fg": "gruvbox:bright_green",  "bg": "gruvbox:dark1",         "attrs": []},
     "battery_status_warning":     { "fg": "gruvbox:bright_yellow", "bg": "gruvbox:dark1",         "attrs": []},
     "battery_status_critical":    { "fg": "gruvbox:bright_red",    "bg": "gruvbox:dark1",         "attrs": ["bold"]},
     "battery_status:divider":     { "fg": "gruvbox:dark3",         "bg": "gruvbox:dark1",         "attrs": []},

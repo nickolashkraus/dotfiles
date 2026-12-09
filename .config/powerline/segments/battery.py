@@ -1,8 +1,9 @@
 """Powerline segment for the Mac's battery charge, read from `pmset -g batt`.
 
-It matches the Claude and Codex usage segments: a muted icon, then the
+It matches the Claude and Codex usage segments: a muted bolt, then the
 percentage, which turns yellow and then red as the charge runs low on battery
-power.
+power. The bolt is a text glyph in the terminal font, so it takes the
+segment's color, and it turns green on AC power.
 """
 
 import re
@@ -12,8 +13,7 @@ import time
 WARNING_PERCENT = 20
 CRITICAL_PERCENT = 10
 REFRESH_SECONDS = 10
-BATTERY_ICON = "\N{BATTERY}"
-AC_ICON = "\N{HIGH VOLTAGE SIGN}"
+ICON = "\N{GREEK SMALL LETTER KOPPA}"
 
 _PERCENT = re.compile(r"(\d+)%;")
 _REMAINING = re.compile(r"(\d+:\d+) remaining")
@@ -54,8 +54,7 @@ def _part(contents, group):
 def battery(pl):
     """Return the battery charge, or nothing on a Mac without a battery.
 
-    The icon shows whether the Mac is on battery or AC power. On battery, the
-    time remaining is added once the charge is critical.
+    On battery, the time remaining is added once the charge is critical.
     """
     now = time.time()
     if now - _cache["checked"] >= REFRESH_SECONDS:
@@ -72,5 +71,5 @@ def battery(pl):
             value += f" ({remaining})"
     elif not on_ac and percent <= WARNING_PERCENT:
         group = "battery_status_warning"
-    icon = AC_ICON if on_ac else BATTERY_ICON
-    return [_part(icon, "battery_status"), _part(value, group)]
+    icon_group = "battery_status_ac" if on_ac else "battery_status"
+    return [_part(ICON, icon_group), _part(value, group)]
