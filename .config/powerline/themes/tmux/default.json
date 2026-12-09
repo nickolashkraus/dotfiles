@@ -10,7 +10,7 @@
         "name": "claude_fh",
         "args": {
           "config_dir": "~/.claude-fh",
-          "name": "\uec82 FH"
+          "name": "Claude FH"
         }
       },
       {
