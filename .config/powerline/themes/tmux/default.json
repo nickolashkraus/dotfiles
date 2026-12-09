@@ -18,6 +18,10 @@
         "name": "codex"
       },
       {
+        "function": "battery.battery",
+        "name": "battery"
+      },
+      {
         "function": "powerline.segments.common.net.hostname"
       }
     ]

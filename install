@@ -448,6 +448,7 @@ run ln -s "${dotfiles}/.config/ngrok/ngrok.yml" "${XDG_CONFIG_HOME}/ngrok/ngrok.
 #   * .config/powerline/colors.json
 #   * .config/powerline/config.json
 #   * .config/powerline/segments/ai_usage.py
+#   * .config/powerline/segments/battery.py
 ###############################################################################
 check_file_exists "${dotfiles}/.config/powerline/bindings/tmux/powerline.conf" || exit 1
 check_file_exists "${dotfiles}/.config/powerline/colorschemes/tmux/gruvbox.json" || exit 1
@@ -456,6 +457,7 @@ check_file_exists "${dotfiles}/.config/powerline/themes/tmux/default.json" || ex
 check_file_exists "${dotfiles}/.config/powerline/colors.json" || exit 1
 check_file_exists "${dotfiles}/.config/powerline/config.json" || exit 1
 check_file_exists "${dotfiles}/.config/powerline/segments/ai_usage.py" || exit 1
+check_file_exists "${dotfiles}/.config/powerline/segments/battery.py" || exit 1
 rm -rf "${XDG_CONFIG_HOME}/powerline" || true
 mkdir -p "${XDG_CONFIG_HOME}/powerline"
 mkdir -p "${XDG_CONFIG_HOME}/powerline/bindings/tmux"
@@ -469,6 +471,7 @@ run ln -s "${dotfiles}/.config/powerline/themes/tmux/default.json" "${XDG_CONFIG
 run ln -s "${dotfiles}/.config/powerline/colors.json" "${XDG_CONFIG_HOME}/powerline/colors.json"
 run ln -s "${dotfiles}/.config/powerline/config.json" "${XDG_CONFIG_HOME}/powerline/config.json"
 run ln -s "${dotfiles}/.config/powerline/segments/ai_usage.py" "${XDG_CONFIG_HOME}/powerline/segments/ai_usage.py"
+run ln -s "${dotfiles}/.config/powerline/segments/battery.py" "${XDG_CONFIG_HOME}/powerline/segments/battery.py"
 
 ###############################################################################
 # Shell Configuration
