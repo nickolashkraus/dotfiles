@@ -33,6 +33,26 @@ Read referenced rule and procedure files with the file tools. Global
 instructions that say `~/.claude/rules/` or `~/.claude/skills/` refer to
 the corresponding sources there. Project references stay in their checkout.
 
+## Working from a Claude brief
+
+Claude plans and reviews; I implement and gather facts (`agents.md`). The
+first evaluation (CART-766, 2026-12-08 and 09) found the gaps outside the
+brief:
+
+- **Related code paths**: Before editing, list every caller and sibling with
+  the same shape as the paths the brief names, then fix or report each one.
+  A basket tier change was missed because only the listed callers were fixed.
+- **Repo conventions**: Read the repo's `AGENTS.md` before editing, and check
+  the whole diff against its Code Style and Tests rules before handing off.
+  An owner's review caught ppp-service violations (`@staticmethod`, tuple
+  returns, delegate helpers, `getattr`) that I and Pulse had missed.
+- **Test a rule against the data**: When code picks one candidate among
+  several, such as a tie-break or a default, check what each candidate holds
+  in Prod before relying on it. A count of ties is not enough.
+- **Report length**: Keep under the brief's line cap, results first.
+- **Text**: Straight quotes everywhere, chat included. Hard-wrap only files in
+  a repo; text bound for GitHub, Slack, Linear or Notion runs unwrapped.
+
 ## Using shared skills in Codex
 
 Use the Codex model selected for this session and let subagents inherit it.

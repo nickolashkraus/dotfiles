@@ -57,6 +57,32 @@ Claude orchestrators are named `Claude-*` (`Claude-W` on my work laptop,
   I will do the work (2026-12-07: "put the summaries in the sessions they
   belong to").
 
+## Delegating to Codex
+
+Claude plans, Codex implements, Claude reviews. Codex runs a scoped change
+well and gathers facts fast, but misses what lies outside its brief, so the
+planning stays with Claude. This comes from the first evaluation, on CART-766
+(2026-12-08 and 09).
+
+- **Claude plans**: The scope and the design choice, every code path the
+  change touches (callers with the same shape as the ones named included),
+  the rules in the repo's `AGENTS.md` that apply, and the guards to break.
+  When a rule picks one candidate among several, the plan checks what each
+  candidate holds in Prod data.
+- **Codex gathers facts**: Read-only investigations Claude asks for, such as
+  Prod counts or Stripe contents, written to a file under a line cap.
+- **Codex implements**: Against the plan, committing locally. It never pushes
+  or posts.
+- **Claude reviews and publishes**: Reruns the checks, breaks each guard, gets
+  an independent review, then pushes and posts.
+- **Small fixes**: Codex's turns run 30 to 60 minutes and cannot be
+  interrupted, so Claude makes a small fix itself while Codex is busy. Tell
+  the session that owns the worktree before editing it.
+
+The worked example is `plans/codex-delegation.md` under agent-os
+`domains/function/teams/commerce/`, with the evaluation in that directory's
+`notes/`.
+
 ## Authority
 
 - **Approval does not travel**: A merge, Prod action or `# user-approved:`
