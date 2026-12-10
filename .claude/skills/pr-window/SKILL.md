@@ -247,7 +247,10 @@ tmux send-keys -t "$CLAUDE_PANE" \
   "$DIFF_PANE" -F '#{pane_height}'`. On 2026-12-01 three windows opened in one
   run kept the split defaults (41, 20 and 20 rows) with no error in the pane.
   Running `tmux select-layout -t "$DIFF_PANE"` with the script's layout string
-  from this session fixed them, and it touches only that window.
+  from this session fixed them, and it touches only that window. If
+  `#{window_width}x#{window_height}` is not the layout's size, run `tmux
+  resize-window -t "$DIFF_PANE" -x 264 -y 205` first: on 2026-12-10 a `v`
+  window opened at the wide client's 474x113 and the layout string failed.
 - **`h` starts as three columns on purpose**: With three panes, `tmux-layout h`
   toggles, and panes that share a top edge go to the left pane beside a split
   right. Splitting the body with `-v` instead would make it toggle to three
