@@ -125,7 +125,7 @@ fi""",
                 (self.templates / "config_default").read_bytes(),
             )
             log = (self.home / "loaded").read_text()
-            for job in ("inbox-watchdog", "codex-daemon"):
+            for job in ("inbox-watchdog", "clean-notion-links", "codex-daemon"):
                 self.assertEqual(log.count(job + ".plist"), count)
             profile.write_bytes(b"local change")
 

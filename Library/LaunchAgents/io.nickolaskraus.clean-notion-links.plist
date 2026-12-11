@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <!-- Strips `source=copy_link` from Notion links copied to the clipboard. -->
+  <dict>
+    <key>Label</key>
+    <string>io.nickolaskraus.clean-notion-links</string>
+    <!--
+      The script polls the pasteboard in a loop, so the job starts at load
+      and comes back if it ever exits. As in io.nickolaskraus.inbox-watchdog,
+      it runs via `sh -c` so the shell expands $HOME. The script prints
+      nothing unless it fails, so the log stays small.
+      -->
+    <key>ProgramArguments</key>
+    <array>
+      <string>/bin/sh</string>
+      <string>-c</string>
+      <string>mkdir -p "$HOME/.local/state"; exec /usr/bin/osascript -l JavaScript "$HOME/nickolashkraus/dotfiles/master/Library/Scripts/clean-notion-links.js" 2&gt;&gt; "$HOME/.local/state/clean-notion-links.log"</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+  </dict>
+</plist>

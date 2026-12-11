@@ -359,16 +359,24 @@ run ln -s "${dotfiles}/.config/k9s/skins/gruvbox.yaml" "${XDG_CONFIG_HOME}/k9s/s
 #
 # `io.nickolaskraus.codex-daemon` starts the Codex CLI daemon at login.
 #
+# `io.nickolaskraus.clean-notion-links` runs
+# `Library/Scripts/clean-notion-links.js`, which strips `source=copy_link`
+# from Notion links copied to the clipboard.
+#
 # Required Files:
 #   * Library/LaunchAgents/io.nickolaskraus.system-update.plist
 #   * Library/LaunchAgents/io.nickolaskraus.caffeinate.plist
 #   * Library/LaunchAgents/io.nickolaskraus.inbox-watchdog.plist
 #   * Library/LaunchAgents/io.nickolaskraus.codex-daemon.plist
+#   * Library/LaunchAgents/io.nickolaskraus.clean-notion-links.plist
+#   * Library/Scripts/clean-notion-links.js
 ###############################################################################
 check_file_exists "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.system-update.plist" || exit 1
 check_file_exists "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.caffeinate.plist" || exit 1
 check_file_exists "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.inbox-watchdog.plist" || exit 1
 check_file_exists "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.codex-daemon.plist" || exit 1
+check_file_exists "${dotfiles}/Library/LaunchAgents/io.nickolaskraus.clean-notion-links.plist" || exit 1
+check_file_exists "${dotfiles}/Library/Scripts/clean-notion-links.js" || exit 1
 mkdir -p "${HOME}/Library/LaunchAgents"
 
 if [[ ! -x "${HOME}/bin/system-update" ]]; then
@@ -414,6 +422,7 @@ function reload_agent() {
   launchctl bootstrap "gui/$(id -u)" "${plist}"
 }
 run reload_agent io.nickolaskraus.inbox-watchdog
+run reload_agent io.nickolaskraus.clean-notion-links
 
 ###############################################################################
 # mpv Configuration
