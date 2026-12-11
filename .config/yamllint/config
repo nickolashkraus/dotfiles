@@ -19,5 +19,8 @@
 extends: default
 
 rules:
+  # Prettier formats YAML and puts one space before a trailing comment.
+  comments:
+    min-spaces-from-content: 1
   document-start: disable
   line-length: disable
