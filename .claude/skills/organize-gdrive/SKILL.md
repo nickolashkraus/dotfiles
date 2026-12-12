@@ -34,6 +34,11 @@ Two tools, two jobs. Do not substitute one for the other.
   `organize-gdrive-done <stamp>` for per-op results. It takes up to about six
   minutes. Ops apply in order, so put trashes last. Worked 19/19 on
   2026-12-04.
+- **Preflight (FH)**: Before uploading a plan, `gws drive files get` the
+  project ID. A 404 means the project is gone, as it was on 2026-12-12, and
+  a plan would sit unprocessed. Stop and ask Nickolas to recreate it from
+  `Code.gs`, authorize it as the FH account and run `install`, then update the
+  ID here.
 - **Why not the connector**: `gws` on `function` is `drive.readonly` (do not
   widen it). This session's Drive connector is the personal account and 404s
   on FH IDs. The FH connector behind `claude-fh` refuses files it did not
