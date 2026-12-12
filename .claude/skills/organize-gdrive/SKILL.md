@@ -24,9 +24,21 @@ Two tools, two jobs. Do not substitute one for the other.
 - **Read**: `gws` only, per @~/.claude/rules/gws.md. Pick the profile from the
   account: `GWS_PROFILE=function` for `nickolas.kraus@functionhealth.com`,
   `GWS_PROFILE=personal` for `nickolashkraus@gmail.com`.
-- **Mutate**: The Google Drive MCP connector. `gws` on the `function` profile
-  runs on an ADC token scoped `drive.readonly` and every write 403s. Do not try
-  to widen that scope. The connector is bound to the FH account and does write.
+- **Mutate (FH)**: The Apps Script queue in `apps-script/Code.gs`, deployed
+  as project `1gwdOKKELoMx3VVueHrLBVmqwENgvacT4EqQUiVJcVGcz6nrAbbhBKnue` with
+  a five-minute `runQueue` trigger. Write the ops as compact JSON, then have
+  `claude-fh` call `create_file` once: title `organize-gdrive-plan <stamp>`,
+  `contentMimeType: text/plain`, `disableConversionToGoogleType: true`, the
+  JSON as `textContent`. Confirm the upload with `gws ... alt=media` and
+  `cmp`. Poll in the background until the plan is trashed, then read
+  `organize-gdrive-done <stamp>` for per-op results. It takes up to about six
+  minutes. Ops apply in order, so put trashes last. Worked 19/19 on
+  2026-12-04.
+- **Why not the connector**: `gws` on `function` is `drive.readonly` (do not
+  widen it). This session's Drive connector is the personal account and 404s
+  on FH IDs. The FH connector behind `claude-fh` refuses files it did not
+  create, so it only uploads plans.
+- **Mutate (personal)**: The Google Drive MCP connector.
 
 `gws` is a shell function that wraps the `gws` binary on `PATH`. Call it from
 Bash. A Python `subprocess` call to `gws` skips the wrapper, authenticates as
